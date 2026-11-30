@@ -27,5 +27,20 @@ namespace CTe.Classes.Informacoes.Emitente
         /// Se null, não aparece no xml
         /// </summary>
         public bool CRTSpecified { get { return CRT.HasValue; } }
+
+        /// <summary>
+        /// Tipo de Regime de Apuração do IBS e da CBS (NT 2026.005)
+        /// <para>1 - Contribuinte do Simples Nacional (CRT=1 ou 2) com opção pelo regime regular do IBS e da CBS;</para>
+        /// <para>2 - Contribuinte do Regime Normal (CRT=3) com opção pendente pelo CRT=1, sem regime regular do IBS e da CBS;</para>
+        /// <para>3 - Contribuinte do Regime Normal (CRT=3) com opção pendente pelo CRT=2, sem regime regular do IBS e da CBS;</para>
+        /// <para>4 - Contribuinte do Regime Normal (CRT=3) com opção pendente pelo Simples Nacional (CRT=1 ou 2), com regime regular do IBS e da CBS.</para>
+        /// Se null, não aparece no xml
+        /// </summary>
+        public int? tpRegimeIBSCBS { get; set; }
+
+        public bool ShouldSerializetpRegimeIBSCBS()
+        {
+            return tpRegimeIBSCBS != null;
+        }
     }
 }

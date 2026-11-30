@@ -14,17 +14,34 @@ namespace CTe.CTeOSDocumento.CTe.Classes.Informacoes.Valores
             set { _vTPrest = value.Arredondar(2); }
         }
 
-        [XmlElement("vRec", Order = 1)]
+        /// <summary>
+        /// Valor Total da Prestação Líquido do Serviço (NT 2026.004)
+        /// Se null, não aparece no xml
+        /// </summary>
+        [XmlElement("vTPrestLiq", Order = 1)]
+        public decimal? vTPrestLiq
+        {
+            get { return _vTPrestLiq.Arredondar(2); }
+            set { _vTPrestLiq = value.Arredondar(2); }
+        }
+
+        [XmlElement("vRec", Order = 2)]
         public decimal vRec
         {
             get { return _vRec.Arredondar(2); }
             set { _vRec = value.Arredondar(2); }
         }
 
-        [XmlElement("Comp", Order = 2)]
+        [XmlElement("Comp", Order = 3)]
         public List<Comp> Comp { get; set; }
 
+        public bool ShouldSerializevTPrestLiq()
+        {
+            return vTPrestLiq.HasValue;
+        }
+
         private decimal _vTPrest;
+        private decimal? _vTPrestLiq;
         private decimal _vRec;
     }
 }
