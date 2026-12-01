@@ -24,6 +24,12 @@ namespace CTe.Classes.Informacoes.Impostos.Tributacao
         [XmlElement(Order = 4)]
         public gIBSCBS gIBSCBS { get; set; }
 
+        /// <summary>
+        /// Grupo de tributação do IBS e da CBS do Simples Nacional (NT 2026.005)
+        /// </summary>
+        [XmlElement(Order = 5)]
+        public gTribSN gTribSN { get; set; }
+
         //define se o campo indDoacao deve ser serializado
         public bool ShouldSerializeindDoacao()
         {
