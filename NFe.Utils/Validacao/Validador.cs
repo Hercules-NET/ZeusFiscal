@@ -49,6 +49,7 @@ namespace NFe.Utils.Validacao
                 case ServicoNFe.RecepcaoEventoPagamentoIntegralNFe:
                 case ServicoNFe.RecepcaoEventoImportacaoAlcZfmNFe:
                 case ServicoNFe.RecepcaoEventoFornecimentoNaoRealizadoNFe:
+                case ServicoNFe.RecepcaoEventoAtualizacaoPrevisaoEntregaNFe:
                 case ServicoNFe.RecepcaoEventoApropriacaoCredPresumidoNFe:
                 case ServicoNFe.RecepcaoEventoPerecimentoTransporteAdquirenteNFe:
                 case ServicoNFe.RecepcaoEventoAceiteDebitoNotaCreditoNFe:
@@ -154,6 +155,9 @@ namespace NFe.Utils.Validacao
                     break;
                 case ServicoNFe.RecepcaoEventoFornecimentoNaoRealizadoNFe:
                     falhas = ValidaDetEvento(stringXml, Path.Combine(pathSchema, "e112140_v1.00.xsd"));
+                    break;
+                case ServicoNFe.RecepcaoEventoAtualizacaoPrevisaoEntregaNFe:
+                    falhas = ValidaDetEvento(stringXml, Path.Combine(pathSchema, "e112150_v1.00.xsd"));
                     break;
                 case ServicoNFe.RecepcaoEventoApropriacaoCredPresumidoNFe:
                     falhas = ValidaDetEvento(stringXml, Path.Combine(pathSchema, "e211110_v1.00.xsd"));
