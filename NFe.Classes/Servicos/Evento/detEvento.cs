@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Xml.Serialization;
 using DFe.Classes.Entidades;
 using DFe.Utils;
@@ -478,6 +479,31 @@ namespace NFe.Classes.Servicos.Evento
         public bool ShouldSerializecMotivo()
         {
             return cMotivo.HasValue;
+        }
+
+        #endregion
+
+        #region Atualização da Data de Previsão de Entrega (112150)
+
+        /// <summary>
+        /// P23 - Data da previsão de entrega ou disponibilização do bem. Formato: "AAAA-MM-DD".
+        /// </summary>
+        [XmlIgnore]
+        public DateTime? dPrevEntrega { get; set; }
+
+        /// <summary>
+        /// Proxy para dPrevEntrega no formato AAAA-MM-DD
+        /// </summary>
+        [XmlElement(ElementName = "dPrevEntrega")]
+        public string ProxydPrevEntrega
+        {
+            get { return dPrevEntrega.ParaDataString(); }
+            set { dPrevEntrega = string.IsNullOrWhiteSpace(value) ? (DateTime?)null : DateTime.Parse(value, CultureInfo.InvariantCulture); }
+        }
+
+        public bool ShouldSerializeProxydPrevEntrega()
+        {
+            return dPrevEntrega.HasValue && dPrevEntrega.Value != DateTime.MinValue;
         }
 
         #endregion

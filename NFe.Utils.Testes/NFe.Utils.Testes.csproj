@@ -25,6 +25,11 @@
 
 	<ItemGroup>
 		<None Include="..\NFe.AppTeste\Schemas\DFeTiposBasicos_v1.00.xsd" Link="Schemas\DFeTiposBasicos_v1.00.xsd" CopyToOutputDirectory="PreserveNewest" />
+		<None Include="..\NFe.AppTeste\Schemas\envEvento_v1.00.xsd" Link="Schemas\envEvento_v1.00.xsd" CopyToOutputDirectory="PreserveNewest" />
+		<None Include="..\NFe.AppTeste\Schemas\leiauteEvento_v1.00.xsd" Link="Schemas\leiauteEvento_v1.00.xsd" CopyToOutputDirectory="PreserveNewest" />
+		<None Include="..\NFe.AppTeste\Schemas\tiposBasico_v1.03.xsd" Link="Schemas\tiposBasico_v1.03.xsd" CopyToOutputDirectory="PreserveNewest" />
+		<None Include="..\NFe.AppTeste\Schemas\xmldsig-core-schema_v1.01.xsd" Link="Schemas\xmldsig-core-schema_v1.01.xsd" CopyToOutputDirectory="PreserveNewest" />
+		<None Include="..\NFe.AppTeste\Schemas\e112150_v1.00.xsd" Link="Schemas\e112150_v1.00.xsd" CopyToOutputDirectory="PreserveNewest" />
 	</ItemGroup>
 
 </Project>
