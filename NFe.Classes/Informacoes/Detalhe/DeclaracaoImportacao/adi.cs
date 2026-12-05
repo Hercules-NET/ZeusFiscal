@@ -6,8 +6,9 @@ namespace NFe.Classes.Informacoes.Detalhe.DeclaracaoImportacao
 
         /// <summary>
         ///     I26 - Numero da Adição
+        ///     <para>Opcional desde a NT 2023.004: no caso de DUImp esse campo não deverá ser preenchido.</para>
         /// </summary>
-        public int nAdicao { get; set; }
+        public int? nAdicao { get; set; }
 
         /// <summary>
         ///     I27 - Numero sequencial do item dentro da Adição
@@ -32,6 +33,11 @@ namespace NFe.Classes.Informacoes.Detalhe.DeclaracaoImportacao
         ///     I29a - Número do ato concessório de Drawback
         /// </summary>
         public string nDraw { get; set; }
+
+        public bool ShouldSerializenAdicao()
+        {
+            return nAdicao.HasValue;
+        }
 
         public bool ShouldSerializevDescDI()
         {
