@@ -195,7 +195,12 @@ namespace NFe.Classes.Servicos.Tipos
         /// <summary>
         ///     serviço destinado à recepção de mensagem do Evento de Manifestação do Fisco sobre Pedido de Transferência de Crédito de CBS em Operação de Sucessão
         /// </summary>
-        RecepcaoEventoManifestacaoFiscoTransfCredCBSNFe
+        RecepcaoEventoManifestacaoFiscoTransfCredCBSNFe,
+
+        /// <summary>
+        ///     serviço destinado à recepção de mensagem do Evento de Atualização da Data de Previsão de Entrega
+        /// </summary>
+        RecepcaoEventoAtualizacaoPrevisaoEntregaNFe
     }
 
     /// <summary>

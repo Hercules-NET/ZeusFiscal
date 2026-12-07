@@ -384,6 +384,7 @@ namespace NFe.Servicos
                 ServicoNFe.RecepcaoEventoPagamentoIntegralNFe,
                 ServicoNFe.RecepcaoEventoImportacaoAlcZfmNFe,
                 ServicoNFe.RecepcaoEventoFornecimentoNaoRealizadoNFe,
+                ServicoNFe.RecepcaoEventoAtualizacaoPrevisaoEntregaNFe,
                 ServicoNFe.RecepcaoEventoApropriacaoCredPresumidoNFe,
                 ServicoNFe.RecepcaoEventoPerecimentoTransporteAdquirenteNFe,
                 ServicoNFe.RecepcaoEventoAceiteDebitoNotaCreditoNFe,
@@ -1596,6 +1597,80 @@ namespace NFe.Servicos
         public RetornoRecepcaoEvento RecepcaoEventoFornecimentoNaoRealizado(int idlote, List<evento> eventos, bool assinar = false)
         {
             var retorno = RecepcaoEvento(idlote, eventos, ServicoNFe.RecepcaoEventoFornecimentoNaoRealizadoNFe, _cFgServico.VersaoRecepcaoEventoRTC, assinar);
+            return retorno;
+        }
+
+        /// <summary>
+        /// Recepção do Evento de Atualização da Data de Previsão de Entrega
+        /// </summary>
+        /// <param name="idlote">Nº do lote</param>
+        /// <param name="sequenciaEvento">Sequência do evento</param>
+        /// <param name="cpfcnpj">CPF/CNPJ do autor do evento</param>
+        /// <param name="chaveNFe">Chave de acesso da NF-e vinculada ao evento</param>
+        /// <param name="dataPrevisaoEntrega">Data da previsão de entrega ou disponibilização do bem</param>
+        /// <param name="ufAutor">Código da UF do autor do evento</param>
+        /// <param name="versaoAplicativo">Versão do aplicativo do autor do evento</param>
+        /// <param name="dhEvento">Data e hora do evento</param>
+        /// <returns>Retorna um objeto da classe RetornoRecepcaoEvento com o retorno do serviço RecepcaoEvento</returns>
+        public RetornoRecepcaoEvento RecepcaoEventoAtualizacaoPrevisaoEntrega(int idlote,
+            int sequenciaEvento, string cpfcnpj, string chaveNFe,
+            DateTime dataPrevisaoEntrega,
+            Estado? ufAutor = null, string versaoAplicativo = null, DateTimeOffset? dhEvento = null)
+        {
+            if (dataPrevisaoEntrega == DateTime.MinValue)
+                throw new ArgumentException("Informe a data de previsão de entrega para o evento de Atualização da Data de Previsão de Entrega.", nameof(dataPrevisaoEntrega));
+
+            var versaoServico =
+                ServicoNFe.RecepcaoEventoAtualizacaoPrevisaoEntregaNFe.VersaoServicoParaString(
+                    _cFgServico.VersaoRecepcaoEventoRTC);
+
+            var detEvento = new detEvento
+            {
+                versao = versaoServico,
+                descEvento = NFeTipoEvento.TeNfeAtualizacaoDataPrevisaoEntregaNFe.Descricao(),
+                cOrgaoAutor = ufAutor ?? _cFgServico.cUF,
+                tpAutor = TipoAutor.taEmpresaEmitente,
+                verAplic = versaoAplicativo ?? "1.0",
+                dPrevEntrega = dataPrevisaoEntrega
+            };
+
+            var infEvento = new infEventoEnv
+            {
+                cOrgao = Estado.SVRS,
+                tpAmb = _cFgServico.tpAmb,
+                chNFe = chaveNFe,
+                dhEvento = dhEvento ?? DateTime.Now,
+                tpEvento = NFeTipoEvento.TeNfeAtualizacaoDataPrevisaoEntregaNFe,
+                nSeqEvento = sequenciaEvento,
+                verEvento = versaoServico,
+                detEvento = detEvento
+            };
+
+            if (cpfcnpj.Length == 11)
+                infEvento.CPF = cpfcnpj;
+            else
+                infEvento.CNPJ = cpfcnpj;
+
+            var evento = new evento { versao = versaoServico, infEvento = infEvento };
+
+            var retorno = RecepcaoEvento(idlote, new List<evento> { evento }, ServicoNFe.RecepcaoEventoAtualizacaoPrevisaoEntregaNFe, _cFgServico.VersaoRecepcaoEventoRTC, true);
+            return retorno;
+        }
+
+        /// <summary>
+        /// Envia eventos do tipo "Atualização da Data de Previsão de Entrega" já assinados.
+        /// </summary>
+        /// <param name="idlote">Nº do lote</param>
+        /// <param name="eventos">Eventos já montados e assinados</param>
+        /// <param name="assinar">
+        /// false (padrão) para transmitir os eventos exatamente como vieram, já assinados; true para a biblioteca
+        /// calcular o Id e assinar cada evento com o certificado desta instância de ServicosNFe, sobrescrevendo o Id
+        /// que já estiver preenchido.
+        /// </param>
+        /// <returns>Retorna um objeto da classe RetornoRecepcaoEvento com o retorno do serviço RecepcaoEvento</returns>
+        public RetornoRecepcaoEvento RecepcaoEventoAtualizacaoPrevisaoEntrega(int idlote, List<evento> eventos, bool assinar = false)
+        {
+            var retorno = RecepcaoEvento(idlote, eventos, ServicoNFe.RecepcaoEventoAtualizacaoPrevisaoEntregaNFe, _cFgServico.VersaoRecepcaoEventoRTC, assinar);
             return retorno;
         }
 
