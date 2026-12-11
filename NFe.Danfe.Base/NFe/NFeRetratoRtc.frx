@@ -274,6 +274,101 @@
 		}
 		}
 
+		// IBS / CBS monofasico (grupo gIBSCBSMono) - NT 2026.010 v1.10, item 4.4: no item monofasico as colunas usam os campos do
+		// grupo informado no XML, no lugar das aliquotas gerais. No ad rem a base e a quantidade e a aliquota e o valor por unidade,
+		// sem o simbolo de percentual. De cada tributo sai o primeiro subgrupo informado: padrao, retencao ou retido anteriormente
+		// (este so tem o valor). O leiaute antigo (subgrupos direto sob gIBSCBSMono) deixou de valer antes deste DANFE.
+		var rotuloIbsUf = &quot;IBS UF&quot;;
+		var rotuloIbsMun = &quot;IBS MUN&quot;;
+		var gMono = ibsCbs != null ? ibsCbs.gIBSCBSMono : null;
+		if (gIBSCBS == null &amp;&amp; gMono != null)
+		{
+		string ibsMonoBc = &quot;&quot;, cbsMonoBc = &quot;&quot;;
+		// So &quot;IBS&quot;: o monofasico so se divide em estado e municipio no padrao por valor, e um rotulo maior nao cabe na coluna
+		rotuloIbsUf = &quot;IBS&quot;;
+		rotuloIbsMun = &quot;&quot;;
+
+		var ibsAdRem = gMono.gIBSMonoAdRem;
+		var ibsAdValorem = gMono.gIBSMonoAdValorem;
+		if (ibsAdRem != null &amp;&amp; ibsAdRem.gMonoPadrao != null)
+		{
+		ibsMonoBc = FormatarQuantidadeOpcional(ibsAdRem.gMonoPadrao.qBCMono);
+		ibsUfAliq = FormatarQuantidadeOpcional(ibsAdRem.gMonoPadrao.adRemIBS);
+		ibsUfValor = FormatarValorRTC(ibsAdRem.gMonoPadrao.vIBSMono);
+		}
+		else if (ibsAdRem != null &amp;&amp; ibsAdRem.gMonoReten != null)
+		{
+		ibsMonoBc = FormatarQuantidadeOpcional(ibsAdRem.gMonoReten.qBCMonoReten);
+		ibsUfAliq = FormatarQuantidadeOpcional(ibsAdRem.gMonoReten.adRemIBSReten);
+		ibsUfValor = FormatarValorRTC(ibsAdRem.gMonoReten.vIBSMonoReten);
+		}
+		else if (ibsAdRem != null &amp;&amp; ibsAdRem.gMonoRet != null)
+		{
+		ibsUfValor = FormatarValorRTC(ibsAdRem.gMonoRet.vIBSMonoRet);
+		}
+		else if (ibsAdValorem != null &amp;&amp; ibsAdValorem.gMonoPadrao != null)
+		{
+		// O padrao ad valorem separa o IBS do estado e o do municipio, como o grupo geral
+		rotuloIbsUf = &quot;IBS UF&quot;;
+		rotuloIbsMun = &quot;IBS MUN&quot;;
+		ibsMonoBc = FormatarValorRTC(ibsAdValorem.gMonoPadrao.vBCMono);
+		ibsUfAliq = FormatarAliquotaRTC(ibsAdValorem.gMonoPadrao.pAliqMonoUF);
+		ibsUfValor = FormatarValorRTC(ibsAdValorem.gMonoPadrao.vIBSMonoUF);
+		ibsMunAliq = FormatarAliquotaRTC(ibsAdValorem.gMonoPadrao.pAliqMonoMun);
+		ibsMunValor = FormatarValorRTC(ibsAdValorem.gMonoPadrao.vIBSMonoMun);
+		}
+		else if (ibsAdValorem != null &amp;&amp; ibsAdValorem.gMonoReten != null)
+		{
+		ibsMonoBc = FormatarValorRTC(ibsAdValorem.gMonoReten.vBCMonoReten);
+		ibsUfAliq = FormatarAliquotaRTC(ibsAdValorem.gMonoReten.pAliqMonoReten);
+		ibsUfValor = FormatarValorRTC(ibsAdValorem.gMonoReten.vIBSMonoReten);
+		}
+		else if (ibsAdValorem != null &amp;&amp; ibsAdValorem.gMonoRet != null)
+		{
+		ibsUfValor = FormatarValorRTC(ibsAdValorem.gMonoRet.vIBSMonoRet);
+		}
+
+		var cbsAdRem = gMono.gCBSMonoAdRem;
+		var cbsAdValorem = gMono.gCBSMonoAdValorem;
+		if (cbsAdRem != null &amp;&amp; cbsAdRem.gMonoPadrao != null)
+		{
+		cbsMonoBc = FormatarQuantidadeOpcional(cbsAdRem.gMonoPadrao.qBCMono);
+		cbsAliq = FormatarQuantidadeOpcional(cbsAdRem.gMonoPadrao.adRemCBS);
+		cbsValor = FormatarValorRTC(cbsAdRem.gMonoPadrao.vCBSMono);
+		}
+		else if (cbsAdRem != null &amp;&amp; cbsAdRem.gMonoReten != null)
+		{
+		cbsMonoBc = FormatarQuantidadeOpcional(cbsAdRem.gMonoReten.qBCMonoReten);
+		cbsAliq = FormatarQuantidadeOpcional(cbsAdRem.gMonoReten.adRemCBSReten);
+		cbsValor = FormatarValorRTC(cbsAdRem.gMonoReten.vCBSMonoReten);
+		}
+		else if (cbsAdRem != null &amp;&amp; cbsAdRem.gMonoRet != null)
+		{
+		cbsValor = FormatarValorRTC(cbsAdRem.gMonoRet.vCBSMonoRet);
+		}
+		else if (cbsAdValorem != null &amp;&amp; cbsAdValorem.gMonoPadrao != null)
+		{
+		cbsMonoBc = FormatarValorRTC(cbsAdValorem.gMonoPadrao.vBCMono);
+		cbsAliq = FormatarAliquotaRTC(cbsAdValorem.gMonoPadrao.pAliqMonoCBS);
+		cbsValor = FormatarValorRTC(cbsAdValorem.gMonoPadrao.vCBSMono);
+		}
+		else if (cbsAdValorem != null &amp;&amp; cbsAdValorem.gMonoReten != null)
+		{
+		cbsMonoBc = FormatarValorRTC(cbsAdValorem.gMonoReten.vBCMonoReten);
+		cbsAliq = FormatarAliquotaRTC(cbsAdValorem.gMonoReten.pAliqMonoReten);
+		cbsValor = FormatarValorRTC(cbsAdValorem.gMonoReten.vCBSMonoReten);
+		}
+		else if (cbsAdValorem != null &amp;&amp; cbsAdValorem.gMonoRet != null)
+		{
+		cbsValor = FormatarValorRTC(cbsAdValorem.gMonoRet.vCBSMonoRet);
+		}
+
+		// Uma linha so para a base: quando o IBS e a CBS tem bases diferentes (um em valor, a outra em quantidade), saem as duas
+		if (ibsMonoBc == cbsMonoBc || cbsMonoBc == &quot;&quot;) ibsCbsBc = ibsMonoBc;
+		else if (ibsMonoBc == &quot;&quot;) ibsCbsBc = cbsMonoBc;
+		else ibsCbsBc = ibsMonoBc + &quot; / &quot; + cbsMonoBc;
+		}
+
 		// Imposto Seletivo
 		string isBc = &quot;&quot;, isAliq = &quot;&quot;, isValor = &quot;&quot;;
 		if (impostoSeletivo != null)
@@ -286,7 +381,7 @@
 		var nl = Environment.NewLine;
 		prodBcLCell.Text = &quot;ICMS&quot; + nl + &quot;IBS / CBS&quot; + nl + &quot;IS&quot; + nl + &quot;IPI&quot;;
 		prodBcVCell.Text = icmsBc + nl + ibsCbsBc + nl + isBc + nl + ipiBc;
-		prodAlqLACell.Text = &quot;ICMS&quot; + nl + &quot;IBS UF&quot; + nl + &quot;IBS MUN&quot;;
+		prodAlqLACell.Text = &quot;ICMS&quot; + nl + rotuloIbsUf + nl + rotuloIbsMun;
 		prodAlqVACell.Text = icmsAliq + nl + ibsUfAliq + nl + ibsMunAliq;
 		prodAlqLBCell.Text = &quot;/ CBS&quot; + nl + &quot;/ IPI&quot; + nl + &quot;/ IS&quot;;
 		prodAlqVBCell.Text = cbsAliq + nl + ipiAliq + nl + isAliq;
