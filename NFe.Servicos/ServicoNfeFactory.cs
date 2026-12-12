@@ -1,4 +1,5 @@
 ﻿using DFe.Classes.Entidades;
+using DFe.Classes.Extensoes;
 using DFe.Classes.Flags;
 using NFe.Classes.Servicos.Tipos;
 using NFe.Servicos.Extensoes;
@@ -292,6 +293,13 @@ namespace NFe.Servicos
 
                     if (cfg.VersaoNfeConsultaCadastro == VersaoServico.Versao400)
                     {
+                        //A UF consultada pode ser diferente da UF do emitente. A SEFAZ-MG devolve o retorno em um elemento próprio (consultaCadastro4Result)
+                        var ufConsultada = string.IsNullOrWhiteSpace(uf) ? cfg.cUF : cfg.cUF.SiglaParaEstado(uf);
+                        if (ufConsultada == Estado.MG)
+                        {
+                            return new Wsdl.ConsultaCadastro.MG.CadConsultaCadastro4(url, certificado, cfg.TimeOut);
+                        }
+
                         return new Wsdl.ConsultaCadastro.DEMAIS_UFs.CadConsultaCadastro4(url, certificado, cfg.TimeOut);
                     }
 
