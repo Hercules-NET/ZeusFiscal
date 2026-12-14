@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Xml.Linq;
+using System.Xml.Schema;
 using System.Xml.Serialization;
 using DFe.Classes.Flags;
 using NFe.Classes.Informacoes;
@@ -115,6 +116,35 @@ namespace NFe.Utils.Testes
             Assert.Equal(new string('1', 44), item.DFeReferenciado.chaveAcesso);
             item.DFeReferenciado = new DFeReferenciado { chaveAcesso = new string('4', 44) };
             Assert.Single(item.DFeReferenciados);
+        }
+
+        [Fact]
+        public void CreditoPresumidoValidaDeclaracoesDoPacote010i()
+        {
+            var tipos = XDocument.Load(Path.Combine(AppContext.BaseDirectory, "Schemas", "DFeTiposBasicos_v1.00.xsd"));
+            XNamespace xs = XmlSchema.Namespace;
+            var declaracoes = tipos.Descendants(xs + "element")
+                .Single(e => (string)e.Attribute("name") == "xDecPag")
+                .Descendants(xs + "enumeration")
+                .Select(e => (string)e.Attribute("value")).ToArray();
+            Assert.Equal(2, declaracoes.Length);
+
+            // Expor o tipo oficial como raiz para validar o fragmento produzido pelo serializer.
+            tipos.Root.Add(new XElement(xs + "element", new XAttribute("name", "gCredPresOper"),
+                new XAttribute("type", "TCredPresOper")));
+            var schemas = new XmlSchemaSet();
+            using (var reader = tipos.CreateReader())
+                schemas.Add(null, reader);
+            schemas.Compile();
+            var grupo = new gCredPresOper { vBCCredPres = 100.00m, cCredPres = (TipocCredPres)4 };
+            foreach (var declaracao in declaracoes)
+            {
+                grupo.xDecPag = declaracao;
+                new XDocument(Serializar(grupo)).Validate(schemas, null);
+            }
+            grupo.xDecPag = "DECLARACAO";
+            Assert.Throws<XmlSchemaValidationException>(() =>
+                new XDocument(Serializar(grupo)).Validate(schemas, null));
         }
 
         private static XElement Serializar<T>(T valor)
