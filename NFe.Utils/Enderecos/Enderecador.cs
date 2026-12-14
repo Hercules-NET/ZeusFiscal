@@ -546,6 +546,8 @@ namespace NFe.Utils.Enderecos
                 addServico(new[] { ServicoNFe.NfeInutilizacao }, versao4, hom, emissao, Estado.MG, nfe, "https://hnfe.fazenda.mg.gov.br/nfe2/services/NFeInutilizacao4");
                 addServico(new[] { ServicoNFe.NfeConsultaProtocolo }, versao4, hom, emissao, Estado.MG, nfe, "https://hnfe.fazenda.mg.gov.br/nfe2/services/NFeConsultaProtocolo4");
                 addServico(new[] { ServicoNFe.NfeStatusServico }, versao4, hom, emissao, Estado.MG, nfe, "https://hnfe.fazenda.mg.gov.br/nfe2/services/NFeStatusServico4");
+                //12/12/2026 - https://portalsped.fazenda.mg.gov.br/spedmg/nfe/webservices/
+                addServico(new[] { ServicoNFe.NfeConsultaCadastro }, versao4, hom, emissao, Estado.MG, nfe, "https://hnfe.fazenda.mg.gov.br/nfe2/services/CadConsultaCadastro4");
                 addServico(eventoCceCanc, versao4, hom, emissao, Estado.MG, nfe, "https://hnfe.fazenda.mg.gov.br/nfe2/services/NFeRecepcaoEvento4");
                 addServico(new[] { ServicoNFe.NFeAutorizacao }, versao4, hom, emissao, Estado.MG, nfe, "https://hnfe.fazenda.mg.gov.br/nfe2/services/NFeAutorizacao4");
                 addServico(new[] { ServicoNFe.NFeRetAutorizacao }, versao4, hom, emissao, Estado.MG, nfe, "https://hnfe.fazenda.mg.gov.br/nfe2/services/NFeRetAutorizacao4");
@@ -582,6 +584,8 @@ namespace NFe.Utils.Enderecos
                 addServico(new[] { ServicoNFe.NfeInutilizacao }, versao4, prod, emissao, Estado.MG, nfe, "https://nfe.fazenda.mg.gov.br/nfe2/services/NFeInutilizacao4");
                 addServico(new[] { ServicoNFe.NfeConsultaProtocolo }, versao4, prod, emissao, Estado.MG, nfe, "https://nfe.fazenda.mg.gov.br/nfe2/services/NFeConsultaProtocolo4");
                 addServico(new[] { ServicoNFe.NfeStatusServico }, versao4, prod, emissao, Estado.MG, nfe, "https://nfe.fazenda.mg.gov.br/nfe2/services/NFeStatusServico4");
+                //12/12/2026 - https://portalsped.fazenda.mg.gov.br/spedmg/nfe/webservices/
+                addServico(new[] { ServicoNFe.NfeConsultaCadastro }, versao4, prod, emissao, Estado.MG, nfe, "https://nfe.fazenda.mg.gov.br/nfe2/services/CadConsultaCadastro4");
                 addServico(eventoCceCanc, versao4, prod, emissao, Estado.MG, nfe, "https://nfe.fazenda.mg.gov.br/nfe2/services/NFeRecepcaoEvento4");
                 addServico(new[] { ServicoNFe.NFeAutorizacao }, versao4, prod, emissao, Estado.MG, nfe, "https://nfe.fazenda.mg.gov.br/nfe2/services/NFeAutorizacao4");
                 addServico(new[] { ServicoNFe.NFeRetAutorizacao }, versao4, prod, emissao, Estado.MG, nfe, "https://nfe.fazenda.mg.gov.br/nfe2/services/NFeRetAutorizacao4");
@@ -1661,6 +1665,30 @@ namespace NFe.Utils.Enderecos
             }
             #endregion
 
+            // NT 2026.007: a NF-e do contribuinte exclusivo do IBS/CBS sem IE
+            // usa a SVRS mesmo quando sua UF possui outra autorizadora.
+            // Reaproveita somente os enderecos SVRS ja cadastrados para AC.
+            var servicosContribuinteExclusivo = new[]
+            {
+                ServicoNFe.NFeAutorizacao,
+                ServicoNFe.NFeRetAutorizacao,
+                ServicoNFe.NfeConsultaProtocolo,
+                ServicoNFe.NfeStatusServico,
+                ServicoNFe.RecepcaoEventoCancelmento,
+                ServicoNFe.RecepcaoEventoCartaCorrecao
+            };
+            var enderecosSvrs = endServico.Where(endereco =>
+                endereco.Estado == Estado.AC &&
+                endereco.ModeloDocumento == ModeloDocumento.NFe &&
+                servicosContribuinteExclusivo.Contains(endereco.ServicoNFe) &&
+                endereco.Url.Contains("svrs.rs.gov.br")).ToList();
+            foreach (var endereco in enderecosSvrs)
+            {
+                endServico.Add(new EnderecoServico(endereco.ServicoNFe, endereco.VersaoServico,
+                    endereco.TipoAmbiente, endereco.TipoEmissao, Estado.SVRS,
+                    endereco.ModeloDocumento, endereco.Url));
+            }
+
             return endServico;
         }
 
@@ -1772,6 +1800,18 @@ namespace NFe.Utils.Enderecos
             Estado estado = cfgServico.cUF;
             if (!string.IsNullOrWhiteSpace(uf))
                 estado = estado.SiglaParaEstado(uf);
+
+            // A NT 2026.007 centraliza na SVRS a NF-e do emitente contribuinte
+            // exclusivo do IBS/CBS sem IE. cUF permanece a UF real do emitente.
+            if (cfgServico.ContribuinteExclusivoIbsCbsSemIe &&
+                cfgServico.ModeloDocumento == ModeloDocumento.NFe &&
+                (servico == ServicoNFe.NFeAutorizacao ||
+                 servico == ServicoNFe.NFeRetAutorizacao ||
+                 servico == ServicoNFe.NfeConsultaProtocolo ||
+                 servico == ServicoNFe.NfeStatusServico ||
+                 servico == ServicoNFe.RecepcaoEventoCancelmento ||
+                 servico == ServicoNFe.RecepcaoEventoCartaCorrecao))
+                estado = Estado.SVRS;
 
             return ObterUrlServico(servico, versaoServico.GetValueOrDefault(), estado, cfgServico.tpAmb, cfgServico.ModeloDocumento, cfgServico.tpEmis);
         }

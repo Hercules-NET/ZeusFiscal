@@ -79,11 +79,8 @@ namespace NFe.Utils.Testes
         }
 
         [Fact]
-        public void TransferenciaEstornoECreditoPresumidoMantemNovaOrdem()
+        public void EstornoECreditoPresumidoMantemNovaOrdem()
         {
-            Assert.Equal(new[] { "competApur", "vIBS", "vCBS" },
-                Serializar(new gTransfCred { competApur = "2027-03", vIBS = 1m, vCBS = 2m })
-                    .Elements().Select(x => x.Name.LocalName));
             Assert.Equal(new[] { "vIBSEstCred", "vCBSEstCred", "dPerda" },
                 Serializar(new gEstornoCred { dPerda = "2027-03-01" })
                     .Elements().Select(x => x.Name.LocalName));

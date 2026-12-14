@@ -7,6 +7,8 @@ namespace NFe.Classes.Informacoes.Detalhe.Tributacao
         private decimal _vIbs;
         private decimal _vCbs;
 
+        // UB106a (NT 2025.002 v1.60): ano e mês do período de apuração (AAAA-MM).
+        // Obrigatório no XSD do PL 010i; nulo não é serializado.
         [XmlElement(Order = 1)]
         public string competApur { get; set; }
 
