@@ -42,6 +42,7 @@ namespace NFe.Danfe.Base.NFe
             DecimaisQuantidadeItem = 2;
             DataHoraImpressao = null;
             ExibirCanhoto = true;
+            ExibirValoresComerciaisRtc = true;
             NfeModelo = NfeModelo.Padrao;
         }
 
@@ -57,6 +58,16 @@ namespace NFe.Danfe.Base.NFe
 
         /// <summary> Exibe o canhoto do DANFE. O canhoto pode ser suprimido quando o emitente não utilizar o bloco (NT 2026.010 - item 4.4). </summary>
         public bool ExibirCanhoto { get; set; }
+
+        /// <summary>
+        /// Somente para o modelo <see cref="Base.NfeModelo.RTC"/> (NT 2026.010 v1.10 - itens 4.8 a 4.13, regras transitórias).
+        /// Quando verdadeiro e o vNFTot (W60) estiver informado no XML, o DANFE apresenta os valores comerciais já com IBS, CBS e IS:
+        /// VLR UNIT, VLR TOTAL, frete, seguro, desconto, outras despesas e total dos produtos incorporam o IBS, a CBS e o IS de cada item
+        /// e o VALOR TOTAL DA NOTA coincide com o vNFTot. Se os tributos dos itens não conciliarem com vNFTot - vNF, essa diferença é rateada
+        /// entre os itens. Quando falso, são impressos os valores fiscais do XML (vUnCom, vProd, vNF...).
+        /// O XML autorizado não é alterado. Opcional, o valor padrão é verdadeiro.
+        /// </summary>
+        public bool ExibirValoresComerciaisRtc { get; set; }
 
         public string ResumoCanhoto { get; set; }
 

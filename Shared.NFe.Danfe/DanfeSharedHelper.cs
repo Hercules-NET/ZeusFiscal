@@ -4,6 +4,7 @@ using FastReport.Barcode;
 using NFe.Classes;
 using NFe.Classes.Informacoes.Identificacao.Tipos;
 using NFe.Classes.Servicos.Consulta;
+using NFe.Danfe.Base;
 using NFe.Danfe.Base.NFCe;
 using NFe.Danfe.Base.NFe;
 using NFe.Utils;
@@ -180,9 +181,15 @@ namespace Shared.DFe.Danfe
 
             if (configuracaoDanfeNfe.ExibirResumoCanhoto)
             {
+                // DANFE RTC (NT 2026.010 v1.10 - item 4.11): com valores comerciais, o valor total é o vNFTot quando informado
+                var valorTotal = proc.NFe.infNFe.total.ICMSTot.vNF;
+                if (configuracaoDanfeNfe.NfeModelo == NfeModelo.RTC && configuracaoDanfeNfe.ExibirValoresComerciaisRtc &&
+                    proc.NFe.infNFe.total.vNFTot.HasValue)
+                    valorTotal = proc.NFe.infNFe.total.vNFTot.Value;
+
                 resumoCanhoto = string.IsNullOrEmpty(configuracaoDanfeNfe.ResumoCanhoto) ?
                                 string.Format("Emissão: {0: dd/MM/yyyy} Dest/Reme: {1} Valor Total: {2:C}", proc.NFe.infNFe.ide.dhEmi,
-                                                proc.NFe.infNFe.dest.xNome, proc.NFe.infNFe.total.ICMSTot.vNF) :
+                                                proc.NFe.infNFe.dest.xNome, valorTotal) :
                                 configuracaoDanfeNfe.ResumoCanhoto;
             }
 
@@ -289,6 +296,7 @@ namespace Shared.DFe.Danfe
             relatorio.SetParameterValue("ExibirTotalTributos", configuracaoDanfeNfe.ExibirTotalTributos);
             relatorio.SetParameterValue("ExibeRetencoes", configuracaoDanfeNfe.ExibeRetencoes);
             relatorio.SetParameterValue("ExibirCanhoto", configuracaoDanfeNfe.ExibirCanhoto);
+            relatorio.SetParameterValue("ExibirValoresComerciaisRtc", configuracaoDanfeNfe.ExibirValoresComerciaisRtc);
             relatorio.SetParameterValue("DecimaisValorUnitario", configuracaoDanfeNfe.DecimaisValorUnitario);
             relatorio.SetParameterValue("DecimaisQuantidadeItem", configuracaoDanfeNfe.DecimaisQuantidadeItem);
             relatorio.SetParameterValue("DataHoraImpressao", configuracaoDanfeNfe.DataHoraImpressao ?? DateTime.Now);

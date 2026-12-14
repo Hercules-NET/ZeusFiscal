@@ -44,6 +44,7 @@
 		PreencherRegimeTributario();
 		PreencherTotaisIBSCBSIS();
 		PreencherTotaisICMS();
+		PreencherTotaisComerciais();
 		PreencherFaturaDuplicatas();
 		PreencherTransportador();
 
@@ -252,50 +253,87 @@
 		}
 
 		// IBS / CBS (Grupo UB) - com gRed informado imprime a aliquota efetiva (pAliqEfet)
-		string ibsCbsBc = &quot;&quot;, ibsUfAliq = &quot;&quot;, ibsUfValor = &quot;&quot;, ibsMunAliq = &quot;&quot;, ibsMunValor = &quot;&quot;, cbsAliq = &quot;&quot;, cbsValor = &quot;&quot;;
+		// t: 0 base IBS/CBS | 1 aliq. IBS UF | 2 valor IBS UF | 3 aliq. IBS Mun | 4 valor IBS Mun | 5 aliq. CBS | 6 valor CBS | 7 rotulo da linha IBS UF
+		var t = new string[] { &quot;&quot;, &quot;&quot;, &quot;&quot;, &quot;&quot;, &quot;&quot;, &quot;&quot;, &quot;&quot;, &quot;IBS UF&quot; };
 		var gIBSCBS = ibsCbs != null ? ibsCbs.gIBSCBS : null;
 		if (gIBSCBS != null)
 		{
-		ibsCbsBc = FormatarValorRTC(gIBSCBS.vBC);
+		t[0] = FormatarValorRTC(gIBSCBS.vBC);
 		if (gIBSCBS.gIBSUF != null)
 		{
-		ibsUfAliq = FormatarAliquotaRTC(gIBSCBS.gIBSUF.gRed != null ? gIBSCBS.gIBSUF.gRed.pAliqEfet : gIBSCBS.gIBSUF.pIBSUF);
-		ibsUfValor = FormatarValorRTC(gIBSCBS.gIBSUF.vIBSUF);
+		t[1] = FormatarAliquotaRTC(gIBSCBS.gIBSUF.gRed != null ? gIBSCBS.gIBSUF.gRed.pAliqEfet : gIBSCBS.gIBSUF.pIBSUF);
+		t[2] = FormatarValorRTC(gIBSCBS.gIBSUF.vIBSUF);
 		}
 		if (gIBSCBS.gIBSMun != null)
 		{
-		ibsMunAliq = FormatarAliquotaRTC(gIBSCBS.gIBSMun.gRed != null ? gIBSCBS.gIBSMun.gRed.pAliqEfet : gIBSCBS.gIBSMun.pIBSMun);
-		ibsMunValor = FormatarValorRTC(gIBSCBS.gIBSMun.vIBSMun);
+		t[3] = FormatarAliquotaRTC(gIBSCBS.gIBSMun.gRed != null ? gIBSCBS.gIBSMun.gRed.pAliqEfet : gIBSCBS.gIBSMun.pIBSMun);
+		t[4] = FormatarValorRTC(gIBSCBS.gIBSMun.vIBSMun);
 		}
 		if (gIBSCBS.gCBS != null)
 		{
-		cbsAliq = FormatarAliquotaRTC(gIBSCBS.gCBS.gRed != null ? gIBSCBS.gCBS.gRed.pAliqEfet : gIBSCBS.gCBS.pCBS);
-		cbsValor = FormatarValorRTC(gIBSCBS.gCBS.vCBS);
+		t[5] = FormatarAliquotaRTC(gIBSCBS.gCBS.gRed != null ? gIBSCBS.gCBS.gRed.pAliqEfet : gIBSCBS.gCBS.pCBS);
+		t[6] = FormatarValorRTC(gIBSCBS.gCBS.vCBS);
 		}
+		}
+		else if (ibsCbs != null &amp;&amp; ibsCbs.gIBSCBSMono != null)
+		{
+		PreencherMonofasicoItem(ibsCbs.gIBSCBSMono, t);
 		}
 
-		// Imposto Seletivo
-		string isBc = &quot;&quot;, isAliq = &quot;&quot;, isValor = &quot;&quot;;
+		// Imposto Seletivo (NT 2026.010 - item 4.5): Ad Valorem (vBCIS / pIS) e/ou Ad Rem (qTrib + uTrib / adRemIS)
+		string isBc = &quot;&quot;, isAliq = &quot;&quot;, isValor = &quot;&quot;, isQtdAdRem = null, isAliqAdRem = null;
 		if (impostoSeletivo != null)
+		{
+		var adRem = impostoSeletivo.adRemIS;
+		var temAdRem = adRem.HasValue &amp;&amp; (adRem.Value != 0 || !string.IsNullOrEmpty(impostoSeletivo.uTrib));
+		var temAdValorem = impostoSeletivo.pIS != 0 || impostoSeletivo.vBCIS != 0 || !temAdRem;
+		if (temAdValorem)
 		{
 		isBc = FormatarValorRTC(impostoSeletivo.vBCIS);
 		isAliq = FormatarAliquotaRTC(impostoSeletivo.pIS);
+		}
+		if (temAdRem)
+		{
+		var unidade = string.IsNullOrEmpty(impostoSeletivo.uTrib) ? &quot;&quot; : impostoSeletivo.uTrib;
+		isQtdAdRem = JuntarTexto(&quot; &quot;, FormatarQuantidadeOpcional(impostoSeletivo.qTrib), unidade);
+		isAliqAdRem = FormatarAliquotaAdRem(adRem.Value, unidade);
+		if (!temAdValorem)
+		{
+		// somente Ad Rem: a linha do IS traz a quantidade tributada e a aliquota por unidade
+		isBc = isQtdAdRem;
+		isAliq = isAliqAdRem;
+		isQtdAdRem = null;
+		isAliqAdRem = null;
+		}
+		}
 		isValor = FormatarValorRTC(impostoSeletivo.vIS);
 		}
 
 		var nl = Environment.NewLine;
 		prodBcLCell.Text = &quot;ICMS&quot; + nl + &quot;IBS / CBS&quot; + nl + &quot;IS&quot; + nl + &quot;IPI&quot;;
-		prodBcVCell.Text = icmsBc + nl + ibsCbsBc + nl + isBc + nl + ipiBc;
-		prodAlqLACell.Text = &quot;ICMS&quot; + nl + &quot;IBS UF&quot; + nl + &quot;IBS MUN&quot;;
-		prodAlqVACell.Text = icmsAliq + nl + ibsUfAliq + nl + ibsMunAliq;
+		prodBcVCell.Text = icmsBc + nl + t[0] + nl + isBc + nl + ipiBc;
+		prodAlqLACell.Text = &quot;ICMS&quot; + nl + t[7] + nl + &quot;IBS MUN&quot;;
+		prodAlqVACell.Text = icmsAliq + nl + t[1] + nl + t[3];
 		prodAlqLBCell.Text = &quot;/ CBS&quot; + nl + &quot;/ IPI&quot; + nl + &quot;/ IS&quot;;
-		prodAlqVBCell.Text = cbsAliq + nl + ipiAliq + nl + isAliq;
+		prodAlqVBCell.Text = t[5] + nl + ipiAliq + nl + isAliq;
 		prodVlrLACell.Text = prodAlqLACell.Text;
-		prodVlrVACell.Text = icmsValor + nl + ibsUfValor + nl + ibsMunValor;
+		prodVlrVACell.Text = icmsValor + nl + t[2] + nl + t[4];
 		prodVlrLBCell.Text = prodAlqLBCell.Text;
-		prodVlrVBCell.Text = cbsValor + nl + ipiValor + nl + isValor;
+		prodVlrVBCell.Text = t[6] + nl + ipiValor + nl + isValor;
+		if (isQtdAdRem != null)
+		{
+		// IS Ad Valorem e Ad Rem no mesmo item: linha adicional com a base quantitativa e a aliquota especifica.
+		// O valor do IS (vIS) e o total do imposto e ja consta na linha anterior.
+		prodBcLCell.Text += nl + &quot;IS QTD&quot;;
+		prodBcVCell.Text += nl + isQtdAdRem;
+		prodAlqLACell.Text += nl;
+		prodAlqVACell.Text += nl;
+		prodAlqLBCell.Text += nl + &quot;/ IS&quot;;
+		prodAlqVBCell.Text += nl + isAliqAdRem;
+		}
 
 		// Quantidade / unidade / valores
+		// Valores comerciais (NT 2026.010 - itens 4.8 e 4.9): VLR UNIT com IBS, CBS e IS e VLR TOTAL = qCom x VLR UNIT
 		var imprimirUnidQtdeValor = (ImprimirUnidQtdeValor)Report.GetParameterValue(&quot;ImprimirUnidQtdeValor&quot;);
 		var imprimirTotalLiquido = (bool)Report.GetParameterValue(&quot;ImprimirTotalLiquido&quot;);
 		var uCom = ((String)Report.GetColumnValue(&quot;NFe.NFe.infNFe.det.prod.uCom&quot;));
@@ -306,6 +344,15 @@
 		var vUnTrib = ((Decimal)Report.GetColumnValue(&quot;NFe.NFe.infNFe.det.prod.vUnTrib&quot;));
 		var vProd = ((Decimal)Report.GetColumnValue(&quot;NFe.NFe.infNFe.det.prod.vProd&quot;));
 		var vDesc = (((Nullable&lt;Decimal&gt;)Report.GetColumnValue(&quot;NFe.NFe.infNFe.det.prod.vDesc&quot;)) ?? 0);
+		decimal[] comercial;
+		CalcularValoresComerciais();
+		if (_Comercial.Ativo &amp;&amp; _Comercial.Itens.TryGetValue(Convert.ToInt32(Report.GetColumnValue(&quot;NFe.NFe.infNFe.det.nItem&quot;)), out comercial))
+		{
+		vUnCom = vUnCom * comercial[0];
+		vUnTrib = vUnTrib * comercial[0];
+		vProd = comercial[1];
+		vDesc = comercial[5];
+		}
 		if (imprimirTotalLiquido) vProd = vProd - vDesc;
 		prodValorCell.Text = FormatNumber(vProd, 2);
 		var decimaisQuantidadeItem = (int)Report.GetParameterValue(&quot;DecimaisQuantidadeItem&quot;);
@@ -348,6 +395,306 @@
 		private string FormatarAliquotaRTC(decimal valor)
 		{
 		return valor.ToString(&quot;#,##0.00##&quot;, CulturaRTC) + &quot;%&quot;;
+		}
+
+		// Aliquota Ad Rem (valor por unidade de medida): impressa sem o simbolo de percentual (NT 2026.010 - itens 4.4 e 4.5)
+		private string FormatarAliquotaAdRem(decimal valor, string unidade)
+		{
+		var texto = valor.ToString(&quot;#,##0.00##&quot;, CulturaRTC);
+		return string.IsNullOrEmpty(unidade) ? texto : texto + &quot;/&quot; + unidade;
+		}
+
+		// Tributacao monofasica do item (NT 2026.010 - item 4.4): as colunas de base, aliquota e valor refletem
+		// o grupo gIBSCBSMono efetivamente informado. Ad Valorem: base monetaria e aliquota percentual;
+		// Ad Rem: base quantitativa e aliquota por unidade de medida (sem %).
+		// t: 0 base | 1 aliq. IBS UF | 2 valor IBS UF | 3 aliq. IBS Mun | 4 valor IBS Mun | 5 aliq. CBS | 6 valor CBS | 7 rotulo da linha IBS UF
+		private void PreencherMonofasicoItem(gIBSCBSMono mono, string[] t)
+		{
+		string baseIbs = null, baseCbs = null;
+
+		// IBS - leiaute da NT 2025.002 v1.50 (Ad Valorem ou Ad Rem)
+		if (mono.gIBSMonoAdValorem != null)
+		{
+		var g = mono.gIBSMonoAdValorem;
+		if (g.gMonoPadrao != null)
+		{
+		baseIbs = FormatarValorRTC(g.gMonoPadrao.vBCMono);
+		t[1] = FormatarAliquotaRTC(g.gMonoPadrao.pAliqMonoUF);
+		t[2] = FormatarValorRTC(g.gMonoPadrao.vIBSMonoUF);
+		t[3] = FormatarAliquotaRTC(g.gMonoPadrao.pAliqMonoMun);
+		t[4] = FormatarValorRTC(g.gMonoPadrao.vIBSMonoMun);
+		}
+		else if (g.gMonoReten != null)
+		{
+		baseIbs = FormatarValorRTC(g.gMonoReten.vBCMonoReten);
+		t[7] = &quot;IBS&quot;;
+		t[1] = FormatarAliquotaRTC(g.gMonoReten.pAliqMonoReten);
+		t[2] = FormatarValorRTC(g.gMonoReten.vIBSMonoReten);
+		}
+		else if (g.gMonoRet != null)
+		{
+		t[7] = &quot;IBS&quot;;
+		t[2] = FormatarValorRTC(g.gMonoRet.vIBSMonoRet);
+		}
+		}
+		else if (mono.gIBSMonoAdRem != null)
+		{
+		var g = mono.gIBSMonoAdRem;
+		t[7] = &quot;IBS&quot;;
+		if (g.gMonoPadrao != null)
+		{
+		baseIbs = FormatarQuantidadeOpcional(g.gMonoPadrao.qBCMono);
+		t[1] = FormatarAliquotaAdRem(g.gMonoPadrao.adRemIBS, null);
+		t[2] = FormatarValorRTC(g.gMonoPadrao.vIBSMono);
+		}
+		else if (g.gMonoReten != null)
+		{
+		baseIbs = FormatarQuantidadeOpcional(g.gMonoReten.qBCMonoReten);
+		t[1] = FormatarAliquotaAdRem(g.gMonoReten.adRemIBSReten, null);
+		t[2] = FormatarValorRTC(g.gMonoReten.vIBSMonoReten);
+		}
+		else if (g.gMonoRet != null)
+		{
+		t[2] = FormatarValorRTC(g.gMonoRet.vIBSMonoRet);
+		}
+		}
+
+		// CBS - leiaute da NT 2025.002 v1.50 (Ad Valorem ou Ad Rem)
+		if (mono.gCBSMonoAdValorem != null)
+		{
+		var g = mono.gCBSMonoAdValorem;
+		if (g.gMonoPadrao != null)
+		{
+		baseCbs = FormatarValorRTC(g.gMonoPadrao.vBCMono);
+		t[5] = FormatarAliquotaRTC(g.gMonoPadrao.pAliqMonoCBS);
+		t[6] = FormatarValorRTC(g.gMonoPadrao.vCBSMono);
+		}
+		else if (g.gMonoReten != null)
+		{
+		baseCbs = FormatarValorRTC(g.gMonoReten.vBCMonoReten);
+		t[5] = FormatarAliquotaRTC(g.gMonoReten.pAliqMonoReten);
+		t[6] = FormatarValorRTC(g.gMonoReten.vCBSMonoReten);
+		}
+		else if (g.gMonoRet != null)
+		{
+		t[6] = FormatarValorRTC(g.gMonoRet.vCBSMonoRet);
+		}
+		}
+		else if (mono.gCBSMonoAdRem != null)
+		{
+		var g = mono.gCBSMonoAdRem;
+		if (g.gMonoPadrao != null)
+		{
+		baseCbs = FormatarQuantidadeOpcional(g.gMonoPadrao.qBCMono);
+		t[5] = FormatarAliquotaAdRem(g.gMonoPadrao.adRemCBS, null);
+		t[6] = FormatarValorRTC(g.gMonoPadrao.vCBSMono);
+		}
+		else if (g.gMonoReten != null)
+		{
+		baseCbs = FormatarQuantidadeOpcional(g.gMonoReten.qBCMonoReten);
+		t[5] = FormatarAliquotaAdRem(g.gMonoReten.adRemCBSReten, null);
+		t[6] = FormatarValorRTC(g.gMonoReten.vCBSMonoReten);
+		}
+		else if (g.gMonoRet != null)
+		{
+		t[6] = FormatarValorRTC(g.gMonoRet.vCBSMonoRet);
+		}
+		}
+
+		// Leiaute anterior a NT 2025.002 v1.50 (somente Ad Rem), mantido para documentos ja autorizados
+		if (baseIbs == null &amp;&amp; baseCbs == null &amp;&amp; string.IsNullOrEmpty(t[2]) &amp;&amp; string.IsNullOrEmpty(t[6]))
+		{
+		t[7] = &quot;IBS&quot;;
+		if (mono.gMonoPadrao != null)
+		{
+		baseIbs = FormatarQuantidadeOpcional(mono.gMonoPadrao.qBCMono);
+		t[1] = FormatarAliquotaAdRem(mono.gMonoPadrao.adRemIBS, null);
+		t[2] = FormatarValorRTC(mono.gMonoPadrao.vIBSMono);
+		t[5] = FormatarAliquotaAdRem(mono.gMonoPadrao.adRemCBS, null);
+		t[6] = FormatarValorRTC(mono.gMonoPadrao.vCBSMono);
+		}
+		else if (mono.gMonoReten != null)
+		{
+		baseIbs = FormatarQuantidadeOpcional(mono.gMonoReten.qBCMonoReten);
+		t[1] = FormatarAliquotaAdRem(mono.gMonoReten.adRemIBSReten, null);
+		t[2] = FormatarValorRTC(mono.gMonoReten.vIBSMonoReten);
+		t[5] = FormatarAliquotaAdRem(mono.gMonoReten.adRemCBSReten, null);
+		t[6] = FormatarValorRTC(mono.gMonoReten.vCBSMonoReten);
+		}
+		else if (mono.gMonoRet != null)
+		{
+		baseIbs = FormatarQuantidadeOpcional(mono.gMonoRet.qBCMonoRet);
+		t[1] = FormatarAliquotaAdRem(mono.gMonoRet.adRemIBSRet, null);
+		t[2] = FormatarValorRTC(mono.gMonoRet.vIBSMonoRet);
+		t[5] = FormatarAliquotaAdRem(mono.gMonoRet.adRemCBSRet, null);
+		t[6] = FormatarValorRTC(mono.gMonoRet.vCBSMonoRet);
+		}
+		}
+
+		t[0] = baseIbs ?? baseCbs ?? &quot;&quot;;
+		}
+
+		// ===== Valores comerciais (NT 2026.010 v1.10 - itens 4.8 a 4.13, regras transitorias) =====
+		// Enquanto o leiaute da NF-e nao tiver campos proprios para os valores finais, o DANFE apresenta os valores
+		// comerciais ja com IBS, CBS e IS, sem alterar o XML. Quando vNFTot (W60) e informado, o VALOR TOTAL DA NOTA
+		// coincide com ele e os tributos &quot;por fora&quot; (IBS, CBS e IS) sao incorporados aos valores comerciais: cada item
+		// recebe os tributos destacados nele, distribuidos entre valor do produto, frete, seguro, outras despesas e
+		// desconto na proporcao de cada um. Sem vNFTot, sao impressos os valores do XML.
+		private class ValoresComerciais
+		{
+		public object Origem;
+		public bool Ativo;
+		// nItem -&gt; { fator do preco unitario, vProd, vFrete, vSeg, vOutro, vDesc } comerciais
+		public Dictionary&lt;int, decimal[]&gt; Itens = new Dictionary&lt;int, decimal[]&gt;();
+		public decimal vProd, vFrete, vSeg, vOutro, vDesc, vNF;
+		}
+
+		private ValoresComerciais _Comercial = new ValoresComerciais();
+
+		private static decimal Arredondar2(decimal valor)
+		{
+		return Math.Round(valor, 2, MidpointRounding.AwayFromZero);
+		}
+
+		private static decimal TributosPorForaItem(global::NFe.Classes.Informacoes.Detalhe.Tributacao.imposto imposto, bool incluirIS)
+		{
+		if (imposto == null) return 0;
+		decimal valor = 0;
+		var ibsCbs = imposto.IBSCBS;
+		if (ibsCbs != null)
+		{
+		var g = ibsCbs.gIBSCBS;
+		if (g != null)
+		{
+		if (g.gIBSUF != null) valor += g.gIBSUF.vIBSUF;
+		if (g.gIBSMun != null) valor += g.gIBSMun.vIBSMun;
+		if (g.gCBS != null) valor += g.gCBS.vCBS;
+		}
+		if (ibsCbs.gIBSCBSMono != null) valor += ibsCbs.gIBSCBSMono.vTotIBSMonoItem + ibsCbs.gIBSCBSMono.vTotCBSMonoItem;
+		}
+		if (incluirIS &amp;&amp; imposto.IS != null) valor += imposto.IS.vIS;
+		return valor;
+		}
+
+		private void CalcularValoresComerciais()
+		{
+		var inf = Report.GetColumnValue(&quot;NFe.NFe.infNFe&quot;) as global::NFe.Classes.Informacoes.infNFe;
+		if (inf == null || ReferenceEquals(inf, _Comercial.Origem)) return;
+
+		var c = new ValoresComerciais();
+		c.Origem = inf;
+		_Comercial = c;
+
+		var icmsTot = inf.total != null ? inf.total.ICMSTot : null;
+		if (icmsTot == null) return;
+		c.vProd = icmsTot.vProd;
+		c.vFrete = icmsTot.vFrete;
+		c.vSeg = icmsTot.vSeg;
+		c.vOutro = icmsTot.vOutro;
+		c.vDesc = icmsTot.vDesc;
+		c.vNF = icmsTot.vNF;
+
+		var exibir = Report.GetParameterValue(&quot;ExibirValoresComerciaisRtc&quot;);
+		if (exibir != null &amp;&amp; !(bool)exibir) return;
+
+		var vNFTot = inf.total.vNFTot;
+		if (!vNFTot.HasValue) return;
+
+		// item 4.11: informado o vNFTot, o VALOR TOTAL DA NOTA exibido coincide com ele
+		c.vNF = vNFTot.Value;
+
+		var diferenca = vNFTot.Value - icmsTot.vNF;
+		if (diferenca &lt;= 0 || inf.det == null || inf.det.Count == 0) return;
+
+		var qtd = inf.det.Count;
+		var bases = new decimal[qtd];
+		var pesos = new decimal[qtd];
+		decimal somaPesos = 0, somaPesosSemIS = 0, somaBases = 0;
+		for (var i = 0; i &lt; qtd; i++)
+		{
+		var d = inf.det[i];
+		var p = d.prod;
+		if (p != null)
+		bases[i] = p.vProd + (p.vFrete ?? 0) + (p.vSeg ?? 0) + (p.vOutro ?? 0) - (p.vDesc ?? 0);
+		pesos[i] = TributosPorForaItem(d.imposto, true);
+		somaPesos += pesos[i];
+		somaPesosSemIS += TributosPorForaItem(d.imposto, false);
+		if (bases[i] &gt; 0) somaBases += bases[i];
+		}
+
+		var parcelas = new decimal[qtd];
+		var tolerancia = 0.01M * qtd;
+		if (somaPesos &gt; 0 &amp;&amp; (Math.Abs(diferenca - somaPesos) &lt;= tolerancia || Math.Abs(diferenca - somaPesosSemIS) &lt;= tolerancia))
+		{
+		// vNFTot - vNF corresponde aos tributos dos itens (com o IS fora ou dentro do vNF): cada item incorpora
+		// exatamente o IBS, a CBS e o IS destacados nele. Com o IS ja no vNF, o total continua sendo o vNFTot,
+		// pois o IS deixa de ser somado a parte e passa a compor o preco comercial do item.
+		for (var i = 0; i &lt; qtd; i++) parcelas[i] = pesos[i];
+		}
+		else
+		{
+		// composicao nao identificada: rateia vNFTot - vNF na proporcao dos tributos de cada item
+		// (sem tributos destacados nos itens, na proporcao do valor de cada item)
+		var ratearPorBase = somaPesos &lt;= 0;
+		var total = ratearPorBase ? somaBases : somaPesos;
+		if (total &lt;= 0) return;
+
+		decimal distribuido = 0, maiorPeso = -1;
+		var indiceMaior = 0;
+		for (var i = 0; i &lt; qtd; i++)
+		{
+		var peso = ratearPorBase ? Math.Max(bases[i], 0) : pesos[i];
+		parcelas[i] = Arredondar2(diferenca * peso / total);
+		distribuido += parcelas[i];
+		if (peso &gt; maiorPeso) { maiorPeso = peso; indiceMaior = i; }
+		}
+		// residuo de arredondamento no item de maior peso: a soma das parcelas e exatamente vNFTot - vNF
+		parcelas[indiceMaior] += diferenca - distribuido;
+		}
+
+		c.vProd = c.vFrete = c.vSeg = c.vOutro = c.vDesc = 0;
+		for (var i = 0; i &lt; qtd; i++)
+		{
+		var d = inf.det[i];
+		var p = d.prod;
+		if (p == null) continue;
+		decimal frete = p.vFrete ?? 0, seguro = p.vSeg ?? 0, outro = p.vOutro ?? 0, desconto = p.vDesc ?? 0, produto;
+		if (bases[i] &gt; 0)
+		{
+		var fator = 1 + parcelas[i] / bases[i];
+		frete = Arredondar2(frete * fator);
+		seguro = Arredondar2(seguro * fator);
+		outro = Arredondar2(outro * fator);
+		desconto = Arredondar2(desconto * fator);
+		// o valor do produto absorve o arredondamento: os componentes do item somam exatamente base + parcela
+		produto = bases[i] + parcelas[i] - frete - seguro - outro + desconto;
+		}
+		else
+		{
+		produto = p.vProd + parcelas[i];
+		}
+
+		var fatorUnitario = p.vProd != 0 ? produto / p.vProd : 1;
+		c.Itens[d.nItem] = new decimal[] { fatorUnitario, produto, frete, seguro, outro, desconto };
+		c.vProd += produto;
+		c.vFrete += frete;
+		c.vSeg += seguro;
+		c.vOutro += outro;
+		c.vDesc += desconto;
+		}
+		c.Ativo = true;
+		}
+
+		// Quadro &quot;TOTAL DOS PRODUTOS E TOTAL DA NOTA&quot; com os valores comerciais (NT 2026.010 - itens 4.10 e 4.11)
+		private void PreencherTotaisComerciais()
+		{
+		CalcularValoresComerciais();
+		TextTotVProd.Text = FormatarValorRTC(_Comercial.vProd);
+		TextTotVFrete.Text = FormatarValorRTC(_Comercial.vFrete);
+		TextTotVSeg.Text = FormatarValorRTC(_Comercial.vSeg);
+		TextTotVDesc.Text = FormatarValorRTC(_Comercial.vDesc);
+		TextTotVOutro.Text = FormatarValorRTC(_Comercial.vOutro);
+		TextTotVNF.Text = FormatarValorRTC(_Comercial.vNF);
 		}
 
 		private static bool Positivo(Nullable&lt;decimal&gt; valor)
@@ -1318,6 +1665,7 @@
 		<Parameter Name="DataHoraImpressao" DataType="System.DateTime"/>
 		<Parameter Name="ExibeRetencoes" DataType="System.Boolean"/>
 		<Parameter Name="ExibirCanhoto" DataType="System.Boolean"/>
+		<Parameter Name="ExibirValoresComerciaisRtc" DataType="System.Boolean"/>
 	</Dictionary>
 	<ReportPage Name="Page1" LeftMargin="6" TopMargin="7" RightMargin="7" BottomMargin="7">
 		<ReportTitleBand Name="Canhoto" Width="744.66" Height="79.37">
@@ -1444,17 +1792,17 @@
 		<DataBand Name="TotaisNota" Top="646.92" Width="744.66" Height="69.93">
 			<TextObject Name="Memo58" Top="3.78" Width="430.87" Height="13.23" Text="TOTAL DOS PRODUTOS E TOTAL DA NOTA" Padding="0, 1, 0, 1" VertAlign="Bottom" Font="Times New Roman, 7pt, style=Bold"/>
 			<TextObject Name="Memo67" Left="0" Top="17.01" Width="148.91" Height="26.46" Border.Lines="All" Border.Width="0.5" Padding="2, 2, 2, 2" Font="Times New Roman, 5pt" Text="VALOR TOTAL DOS PRODUTOS"/>
-			<TextObject Name="Text159" Left="0" Top="25.35" Width="148.91" Height="17.01" Text="[NFe.NFe.infNFe.total.ICMSTot.vProd]" Format="Number" Format.UseLocale="false" Format.DecimalDigits="2" Format.DecimalSeparator="," Format.GroupSeparator="." Format.NegativePattern="1" Padding="5, 1, 5, 1" HorzAlign="Right" VertAlign="Bottom" WordWrap="false" Font="Times New Roman, 8pt"/>
+			<TextObject Name="TextTotVProd" Left="0" Top="25.35" Width="148.91" Height="17.01" Text="" Padding="5, 1, 5, 1" HorzAlign="Right" VertAlign="Bottom" WordWrap="false" Font="Times New Roman, 8pt" AllowExpressions="false"/>
 			<TextObject Name="Memo77" Left="148.91" Top="17.01" Width="148.91" Height="26.46" Border.Lines="All" Border.Width="0.5" Padding="2, 2, 2, 2" Font="Times New Roman, 5pt" Text="VALOR DO FRETE"/>
-			<TextObject Name="Text167" Left="148.91" Top="25.35" Width="148.91" Height="17.01" Text="[NFe.NFe.infNFe.total.ICMSTot.vFrete]" Format="Number" Format.UseLocale="false" Format.DecimalDigits="2" Format.DecimalSeparator="," Format.GroupSeparator="." Format.NegativePattern="1" Padding="5, 1, 5, 1" HorzAlign="Right" VertAlign="Bottom" WordWrap="false" Font="Times New Roman, 8pt"/>
+			<TextObject Name="TextTotVFrete" Left="148.91" Top="25.35" Width="148.91" Height="17.01" Text="" Padding="5, 1, 5, 1" HorzAlign="Right" VertAlign="Bottom" WordWrap="false" Font="Times New Roman, 8pt" AllowExpressions="false"/>
 			<TextObject Name="Memo75" Left="297.82" Top="17.01" Width="148.91" Height="26.46" Border.Lines="All" Border.Width="0.5" Padding="2, 2, 2, 2" Font="Times New Roman, 5pt" Text="VALOR DO SEGURO"/>
-			<TextObject Name="Text166" Left="297.82" Top="25.35" Width="148.91" Height="17.01" Text="[NFe.NFe.infNFe.total.ICMSTot.vSeg]" Format="Number" Format.UseLocale="false" Format.DecimalDigits="2" Format.DecimalSeparator="," Format.GroupSeparator="." Format.NegativePattern="1" Padding="5, 1, 5, 1" HorzAlign="Right" VertAlign="Bottom" WordWrap="false" Font="Times New Roman, 8pt"/>
+			<TextObject Name="TextTotVSeg" Left="297.82" Top="25.35" Width="148.91" Height="17.01" Text="" Padding="5, 1, 5, 1" HorzAlign="Right" VertAlign="Bottom" WordWrap="false" Font="Times New Roman, 8pt" AllowExpressions="false"/>
 			<TextObject Name="Memo73" Left="446.73" Top="17.01" Width="148.91" Height="26.46" Border.Lines="All" Border.Width="0.5" Padding="2, 2, 2, 2" Font="Times New Roman, 5pt" Text="DESCONTO"/>
-			<TextObject Name="Text165" Left="446.73" Top="25.35" Width="148.91" Height="17.01" Text="[NFe.NFe.infNFe.total.ICMSTot.vDesc]" Format="Number" Format.UseLocale="false" Format.DecimalDigits="2" Format.DecimalSeparator="," Format.GroupSeparator="." Format.NegativePattern="1" Padding="5, 1, 5, 1" HorzAlign="Right" VertAlign="Bottom" WordWrap="false" Font="Times New Roman, 8pt"/>
+			<TextObject Name="TextTotVDesc" Left="446.73" Top="25.35" Width="148.91" Height="17.01" Text="" Padding="5, 1, 5, 1" HorzAlign="Right" VertAlign="Bottom" WordWrap="false" Font="Times New Roman, 8pt" AllowExpressions="false"/>
 			<TextObject Name="Memo71" Left="595.64" Top="17.01" Width="148.93" Height="26.46" Border.Lines="All" Border.Width="0.5" Padding="2, 2, 2, 2" Font="Times New Roman, 5pt" Text="OUTRAS DESPESAS ACESSÓRIAS"/>
-			<TextObject Name="Text164" Left="595.64" Top="25.35" Width="148.93" Height="17.01" Text="[NFe.NFe.infNFe.total.ICMSTot.vOutro]" Format="Number" Format.UseLocale="false" Format.DecimalDigits="2" Format.DecimalSeparator="," Format.GroupSeparator="." Format.NegativePattern="1" Padding="5, 1, 5, 1" HorzAlign="Right" VertAlign="Bottom" WordWrap="false" Font="Times New Roman, 8pt"/>
+			<TextObject Name="TextTotVOutro" Left="595.64" Top="25.35" Width="148.93" Height="17.01" Text="" Padding="5, 1, 5, 1" HorzAlign="Right" VertAlign="Bottom" WordWrap="false" Font="Times New Roman, 8pt" AllowExpressions="false"/>
 			<TextObject Name="Memo79" Left="0" Top="43.47" Width="148.91" Height="26.46" Border.Lines="All" Border.Width="0.5" Fill.Color="Gainsboro" Padding="2, 2, 2, 2" Font="Times New Roman, 5pt" Text="VALOR TOTAL DA NOTA"/>
-			<TextObject Name="Memo80" Left="0" Top="51.81" Width="148.91" Height="17.01" Text="[NFe.NFe.infNFe.total.ICMSTot.vNF]" Format="Number" Format.UseLocale="false" Format.DecimalDigits="2" Format.DecimalSeparator="," Format.GroupSeparator="." Format.NegativePattern="1" Padding="5, 1, 5, 1" HorzAlign="Right" VertAlign="Bottom" WordWrap="false" Font="Times New Roman, 8pt, style=Bold"/>
+			<TextObject Name="TextTotVNF" Left="0" Top="51.81" Width="148.91" Height="17.01" Text="" Padding="5, 1, 5, 1" HorzAlign="Right" VertAlign="Bottom" WordWrap="false" Font="Times New Roman, 8pt, style=Bold" AllowExpressions="false"/>
 		</DataBand>
 		<DataBand Name="TotalICMSIPI" Top="717.79" Width="744.66" Height="43.47">
 			<TextObject Name="MemoTitTotalICMSIPI" Top="3.78" Width="430.87" Height="13.23" Text="TOTAL DO ICMS / IPI" Padding="0, 1, 0, 1" VertAlign="Bottom" Font="Times New Roman, 7pt, style=Bold"/>
@@ -1556,9 +1904,9 @@
 			<TextObject Name="Memo113" Left="636.22" Top="69.92" Width="108.35" Height="26.46" Border.Lines="All" Border.Width="0.5" Border.Style="Dash" Text="PESO LÍQUIDO" Padding="2, 2, 2, 2" Font="Times New Roman, 5pt"/>
 			<TextObject Name="Memo114" Left="636.22" Top="79.37" Width="108.35" Height="17.01" Text="[NFe.NFe.infNFe.transp.vol.pesoL]" Padding="5, 1, 5, 1" HideValue="0" Format="Number" Format.UseLocale="true" HorzAlign="Right" VertAlign="Bottom" WordWrap="false" Font="Times New Roman, 8pt"/>
 		</DataBand>
-		<DataBand Name="DadosProdutos" Top="1063.61" Width="744.66" Height="11.34" CanGrow="true" CanShrink="true" BeforePrintEvent="DadosProdutos_BeforePrint" AfterPrintEvent="DadosProdutos_AfterPrint" Guides="0" DataSource="det">
+		<DataBand Name="DadosProdutos" Top="1059.83" Width="744.66" Height="11.34" CanGrow="true" CanShrink="true" BeforePrintEvent="DadosProdutos_BeforePrint" AfterPrintEvent="DadosProdutos_AfterPrint" Guides="0" DataSource="det">
 			<TableObject Name="prodTable" Width="745" Height="11.34">
-				<TableColumn Name="prodNome" Width="142"/>
+				<TableColumn Name="prodNome" Width="134"/>
 				<TableColumn Name="prodOrigin" Width="46"/>
 				<TableColumn Name="prodQtd" Width="48"/>
 				<TableColumn Name="prodValorUnitario" Width="54"/>
@@ -1568,7 +1916,7 @@
 				<TableColumn Name="prodAlqLA" Width="36"/>
 				<TableColumn Name="prodAlqVA" Width="30"/>
 				<TableColumn Name="prodAlqLB" Width="24"/>
-				<TableColumn Name="prodAlqVB" Width="30"/>
+				<TableColumn Name="prodAlqVB" Width="38"/>
 				<TableColumn Name="prodVlrLA" Width="36"/>
 				<TableColumn Name="prodVlrVA" Width="58"/>
 				<TableColumn Name="prodVlrLB" Width="24"/>
@@ -1591,23 +1939,23 @@
 					<TableCell Name="prodVlrVBCell" Border.Lines="Right, Bottom" Border.Width="0.5" Padding="2, 2, 2, 2" HorzAlign="Right" VertAlign="Top" WordWrap="false" AllowExpressions="false" Font="Times New Roman, 5.5pt"/>
 				</TableRow>
 			</TableObject>
-			<DataHeaderBand Name="DadosProdutosHeader" Top="1030.54" Width="744.66" Height="32.13" BeforePrintEvent="DadosProdutosHeader_BeforePrint">
+			<DataHeaderBand Name="DadosProdutosHeader" Top="1030.54" Width="744.66" Height="28.35" BeforePrintEvent="DadosProdutosHeader_BeforePrint">
 				<TextObject Name="Memo115" Top="3.78" Width="430.87" Height="13.23" Text="DADOS DOS PRODUTOS / SERVIÇOS" Padding="0, 1, 0, 1" VertAlign="Bottom" Font="Times New Roman, 7pt, style=Bold"/>
-				<TextObject Name="Memo117" Left="0" Top="17.01" Width="142" Height="15.12" Border.Lines="All" Border.Width="0.5" Padding="1, 1, 1, 1" HorzAlign="Center" VertAlign="Center" WordWrap="false" Font="Times New Roman, 5pt, style=Bold" Text="DESCRIÇÃO DO PRODUTO / SERVIÇO"/>
-				<TextObject Name="Memo119" Left="142" Top="17.01" Width="46" Height="15.12" Border.Lines="All" Border.Width="0.5" Padding="1, 1, 1, 1" HorzAlign="Center" VertAlign="Center" WordWrap="false" Font="Times New Roman, 5pt, style=Bold" Text="CST / CFOP"/>
-				<TextObject Name="Memo122" Left="188" Top="17.01" Width="48" Height="15.12" Border.Lines="All" Border.Width="0.5" Padding="1, 1, 1, 1" HorzAlign="Center" VertAlign="Center" WordWrap="false" Font="Times New Roman, 5pt, style=Bold" Text="QTD / UN"/>
-				<TextObject Name="Memo123" Left="236" Top="17.01" Width="54" Height="15.12" Border.Lines="All" Border.Width="0.5" Padding="1, 1, 1, 1" HorzAlign="Center" VertAlign="Center" WordWrap="false" Font="Times New Roman, 5pt, style=Bold" Text="VLR UNIT"/>
-				<TextObject Name="Memo125" Left="290" Top="17.01" Width="56" Height="15.12" Border.Lines="All" Border.Width="0.5" Padding="1, 1, 1, 1" HorzAlign="Center" VertAlign="Center" WordWrap="false" Font="Times New Roman, 5pt, style=Bold" Text="VLR TOTAL"/>
-				<TextObject Name="Memo126" Left="346" Top="17.01" Width="100" Height="15.12" Border.Lines="All" Border.Width="0.5" Padding="1, 1, 1, 1" HorzAlign="Center" VertAlign="Center" WordWrap="false" Font="Times New Roman, 5pt, style=Bold" Text="BASES DE CÁLCULO"/>
-				<TextObject Name="Memo189" Left="446" Top="17.01" Width="120" Height="15.12" Border.Lines="All" Border.Width="0.5" Padding="1, 1, 1, 1" HorzAlign="Center" VertAlign="Center" WordWrap="false" Font="Times New Roman, 5pt, style=Bold" Text="ALÍQUOTAS"/>
-				<TextObject Name="Memo127" Left="566" Top="17.01" Width="179" Height="15.12" Border.Lines="All" Border.Width="0.5" Padding="1, 1, 1, 1" HorzAlign="Center" VertAlign="Center" WordWrap="false" Font="Times New Roman, 5pt, style=Bold" Text="VALOR DOS TRIBUTOS"/>
+				<TextObject Name="Memo117" Left="0" Top="17.01" Width="134" Height="11.34" Border.Lines="All" Border.Width="0.5" Padding="1, 1, 1, 1" HorzAlign="Center" VertAlign="Center" WordWrap="false" Font="Times New Roman, 5pt, style=Bold" Text="DESCRIÇÃO DO PRODUTO / SERVIÇO"/>
+				<TextObject Name="Memo119" Left="134" Top="17.01" Width="46" Height="11.34" Border.Lines="All" Border.Width="0.5" Padding="1, 1, 1, 1" HorzAlign="Center" VertAlign="Center" WordWrap="false" Font="Times New Roman, 5pt, style=Bold" Text="CST / CFOP"/>
+				<TextObject Name="Memo122" Left="180" Top="17.01" Width="48" Height="11.34" Border.Lines="All" Border.Width="0.5" Padding="1, 1, 1, 1" HorzAlign="Center" VertAlign="Center" WordWrap="false" Font="Times New Roman, 5pt, style=Bold" Text="QTD / UN"/>
+				<TextObject Name="Memo123" Left="228" Top="17.01" Width="54" Height="11.34" Border.Lines="All" Border.Width="0.5" Padding="1, 1, 1, 1" HorzAlign="Center" VertAlign="Center" WordWrap="false" Font="Times New Roman, 5pt, style=Bold" Text="VLR UNIT"/>
+				<TextObject Name="Memo125" Left="282" Top="17.01" Width="56" Height="11.34" Border.Lines="All" Border.Width="0.5" Padding="1, 1, 1, 1" HorzAlign="Center" VertAlign="Center" WordWrap="false" Font="Times New Roman, 5pt, style=Bold" Text="VLR TOTAL"/>
+				<TextObject Name="Memo126" Left="338" Top="17.01" Width="100" Height="11.34" Border.Lines="All" Border.Width="0.5" Padding="1, 1, 1, 1" HorzAlign="Center" VertAlign="Center" WordWrap="false" Font="Times New Roman, 5pt, style=Bold" Text="BASES DE CÁLCULO"/>
+				<TextObject Name="Memo189" Left="438" Top="17.01" Width="128" Height="11.34" Border.Lines="All" Border.Width="0.5" Padding="1, 1, 1, 1" HorzAlign="Center" VertAlign="Center" WordWrap="false" Font="Times New Roman, 5pt, style=Bold" Text="ALÍQUOTAS"/>
+				<TextObject Name="Memo127" Left="566" Top="17.01" Width="179" Height="11.34" Border.Lines="All" Border.Width="0.5" Padding="1, 1, 1, 1" HorzAlign="Center" VertAlign="Center" WordWrap="false" Font="Times New Roman, 5pt, style=Bold" Text="VALOR DOS TRIBUTOS"/>
 			</DataHeaderBand>
-			<DataFooterBand Name="DadosProdutosFooter" Top="1075.89" Width="744.66" Height="9.45"/>
+			<DataFooterBand Name="DadosProdutosFooter" Top="1072.11" Width="744.66" Height="9.45"/>
 			<Sort>
 				<Sort Expression="[NFe.NFe.infNFe.det.nItem]"/>
 			</Sort>
 		</DataBand>
-		<DataBand Name="DadosRetencoes" Top="1086.28" Width="744.66" Height="40.36">
+		<DataBand Name="DadosRetencoes" Top="1082.50" Width="744.66" Height="40.36">
 			<TextObject Name="Text210" Left="1" Top="12.9" Width="123.98" Height="26.46" Border.Lines="All" Border.Width="0.5" Text="PIS" Padding="2, 2, 2, 2" Font="Times New Roman, 5pt"/>
 			<TextObject Name="Text220" Left="249.15" Top="12.9" Width="123.98" Height="26.46" Border.Lines="All" Border.Width="0.5" Text="CSLL" Padding="2, 2, 2, 2" Font="Times New Roman, 5pt"/>
 			<TextObject Name="Text221" Left="373.84" Top="12.9" Width="123.98" Height="26.46" Border.Lines="All" Border.Width="0.5" Text="IRRF" Padding="2, 2, 2, 2" Font="Times New Roman, 5pt"/>
@@ -1622,7 +1970,7 @@
 			<TextObject Name="Text231" Left="125.3" Top="12.9" Width="123.98" Height="26.46" Border.Lines="All" Border.Width="0.5" Text="COFINS" Padding="2, 2, 2, 2" Font="Times New Roman, 5pt"/>
 			<TextObject Name="Text232" Left="125.75" Top="23.35" Width="122.82" Height="17.01" Text="[NFe.NFe.infNFe.total.retTrib.vRetCOFINS]" Padding="5, 1, 5, 1" HorzAlign="Right" VertAlign="Bottom" Font="Times New Roman, 8pt"/>
 		</DataBand>
-		<PageFooterBand Name="DadosAdicionais" Top="1127.58" Width="744.66" Height="60.15" CanGrow="true" PrintOn="FirstPage">
+		<PageFooterBand Name="DadosAdicionais" Top="1123.80" Width="744.66" Height="60.15" CanGrow="true" PrintOn="FirstPage">
 			<TextObject Name="Text155" Top="13.46" Width="470.06" Height="45.36" Border.Lines="All" Border.Width="0.5" CanGrow="true" GrowToBottom="true" CanBreak="false" Text="INFORMAÇÕES COMPLEMENTARES" Padding="2, 2, 2, 0" Font="Times New Roman, 5pt, style=Bold"/>
 			<TextObject Name="TextInfAdicionais" Left="1.45" Top="26.91" Width="468.5" Height="29.8" CanGrow="true" GrowToBottom="true" CanBreak="false" Font="Times New Roman, 8pt" AllowExpressions="False" />
 			<TextObject Name="Text156" Left="470.5" Top="13.46" Width="274.06" Height="45.36" Border.Lines="All" Border.Width="0.5" CanGrow="true" GrowToBottom="true" CanBreak="false" Text="RESERVADO AO FISCO" Padding="2, 2, 2, 0" Font="Times New Roman, 5pt, style=Bold"/>
@@ -1631,12 +1979,12 @@
 			<TextObject Name="MemoQrCodeBox" Left="594.57" Top="1.89" Width="150" Height="105.84" Visible="false" Border.Lines="All" Border.Width="0.5" Border.Style="Dash"/>
 			<TextObject Name="MemoQrCodeTitulo" Left="594.57" Top="1.89" Width="150" Height="11.57" Visible="false" Border.Lines="Bottom" Border.Width="0.5" Border.Style="Dash" Text="QR CODE" Padding="0, 0, 0, 0" HorzAlign="Center" VertAlign="Center" Font="Times New Roman, 7pt, style=Bold"/>
 			<BarcodeObject Name="bcoQrCode" Left="625.57" Top="16.5" Width="88" Height="88" Visible="false" AutoSize="false" Text="" ShowText="false" AllowExpressions="false" Barcode="QR Code" Barcode.ErrorCorrection="M" Barcode.Encoding="UTF8" Barcode.QuietZone="true"/>
-			<ChildBand Name="Rodape" Top="1188.67" Width="744.66" Height="16.9" PrintOn="FirstPage" BeforePrintEvent="Rodape_BeforePrint">
+			<ChildBand Name="Rodape" Top="1184.89" Width="744.66" Height="16.9" PrintOn="FirstPage" BeforePrintEvent="Rodape_BeforePrint">
 				<TextObject Name="memDataHora" Top="2" Width="445.98" Height="13.23" Text="DATA E HORA DA IMPRESSÃO: [FormatDateTime([DataHoraImpressao], &quot;dd/MM/yyyy HH:mm:ss&quot;)]" Padding="2, 1, 2, 1" Font="Times New Roman, 6pt"/>
 				<TextObject Name="memSistema" Left="453.54" Top="2" Width="291.02" Height="13.23" Text="[Desenvolvedor]" Padding="2, 1, 2, 1" HorzAlign="Right" Font="Times New Roman, 6pt"/>
 			</ChildBand>
 		</PageFooterBand>
-		<OverlayBand Name="MarcaDagua" Top="1206.51" Width="744.66" Height="1122.52">
+		<OverlayBand Name="MarcaDagua" Top="1202.73" Width="744.66" Height="1122.52">
 			<TextObject Name="memWatermark" Width="744.57" Height="1122.52" Text="[Mensagem]" Padding="0, 0, 0, 0" HorzAlign="Center" VertAlign="Center" Font="Times New Roman, 50pt, style=Bold" TextFill.Color="216, 216, 216"/>
 		</OverlayBand>
 	</ReportPage>
