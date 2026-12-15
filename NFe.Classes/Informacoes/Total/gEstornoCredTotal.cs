@@ -4,8 +4,8 @@ namespace NFe.Classes.Informacoes.Total
 {
     public class gEstornoCredTotal
     {
-        private decimal _vIBSEstCred;
-        private decimal _vCBSEstCred;
+        private decimal _vIBSEstCred = 0.00m;
+        private decimal _vCBSEstCred = 0.00m;
 
         /// <summary>
         /// W59f - Valor total do IBS estornado

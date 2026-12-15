@@ -38,9 +38,8 @@ namespace NFe.Utils.Testes
         {
             var xml = Serializar(new IBSCBSTot());
 
-            Assert.Equal("0", XElement.Parse(xml).Element("vBCIBSCBS")?.Value);
-            Assert.NotNull(XElement.Parse(Serializar(Desserializar<IBSCBSTot>(xml)))
-                .Element("vBCIBSCBS"));
+            Assert.Equal("0.00", XElement.Parse(xml).Element("vBCIBSCBS")?.Value);
+            Assert.Equal(xml, Serializar(Desserializar<IBSCBSTot>(xml)));
         }
 
         [Theory]
