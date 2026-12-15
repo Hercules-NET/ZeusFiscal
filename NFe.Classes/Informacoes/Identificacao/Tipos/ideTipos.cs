@@ -559,7 +559,15 @@ namespace NFe.Classes.Informacoes.Identificacao.Tipos
 
         [Description("Município")]
         [XmlEnum("4")]
-        Municipio = 4
+        Municipio = 4,
+
+        [Description("Consórcio Público")]
+        [XmlEnum("5")]
+        ConsorcioPublico = 5,
+
+        [Description("Comitê Gestor do IBS")]
+        [XmlEnum("6")]
+        ComiteGestorIbs = 6
     }
 
     public enum TipoOperGov
@@ -571,7 +579,12 @@ namespace NFe.Classes.Informacoes.Identificacao.Tipos
         [Description("Recebimento do pagamento, conforme fato gerador do IBS/CBS definido no Art. 10 § 2º")]
         [XmlEnum("2")]
         RecebimentoPagamento = 2,
-        [Description("Recebimento do pagamento con fornecimento posterior")]
+
+        [Description("Fornecimento com pagamento já realizado")]
+        [XmlEnum("3")]
+        FornecimentoPagamentoJaRealizado = 3,
+
+        [Description("Recebimento do pagamento com fornecimento posterior")]
         [XmlEnum("4")]
         RecebimentoPagamentoFornecimentoPosterior = 4
     }
