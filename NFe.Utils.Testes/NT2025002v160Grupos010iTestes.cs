@@ -12,6 +12,7 @@ using NFe.Classes.Informacoes.Detalhe;
 using NFe.Classes.Informacoes.Detalhe.ProdEspecifico;
 using NFe.Classes.Informacoes.Detalhe.Tributacao;
 using NFe.Classes.Informacoes.Emitente;
+using NFe.Classes.Informacoes.Identificacao.Tipos;
 using Xunit;
 
 namespace NFe.Utils.Testes
@@ -118,12 +119,100 @@ namespace NFe.Utils.Testes
             Assert.Single(item.DFeReferenciados);
         }
 
+        [Theory]
+        [InlineData("01", "12345678901", 1)]
+        [InlineData("04", "490154203237518", 0)]
+        [InlineData("05", "SERIE-123", 0)]
+        [InlineData("99", null, null)]
+        public void BemUsadoPreservaIdentificacaoNaLeitura(string tipo, string codigo, int? automotor)
+        {
+            var produto = new prod
+            {
+                indBemMovelUsado = indBemMovelUsado.BemMovelUsado,
+                ProdutoEspecifico = new List<ProdutoEspecifico>
+                {
+                    new identProd { tpIdentProd = tipo, cIdentProd = codigo, indAutomotor = automotor }
+                }
+            };
+            var xml = Serializar(produto);
+            Assert.Equal("1", (string)xml.Element("indBemMovelUsado"));
+            var id = xml.Element("identProd");
+            Assert.Equal(tipo, (string)id.Element("tpIdentProd"));
+            Assert.Equal(codigo, (string)id.Element("cIdentProd"));
+            Assert.Equal(automotor, (int?)id.Element("indAutomotor"));
+            var copia = (prod)new XmlSerializer(typeof(prod)).Deserialize(xml.CreateReader());
+            var lido = Assert.IsType<identProd>(Assert.Single(copia.ProdutoEspecifico));
+            Assert.Equal(tipo, lido.tpIdentProd);
+            Assert.Equal(codigo, lido.cIdentProd);
+            Assert.Equal(automotor, lido.indAutomotor);
+        }
+
+        [Theory]
+        [InlineData(true, 0)]
+        [InlineData(true, 9)]
+        [InlineData(false, 0)]
+        [InlineData(false, 9)]
+        public void Credito04RespeitaEscolhaDoValorNoXsd(bool suspenso, int valor)
+        {
+            var schemas = EsquemaCredito(out var declaracoes);
+            var grupo = new gCredPresOper
+            {
+                cCredPres = TipocCredPres.AquisicaoBensMoveisUsadosPfParaRevenda,
+                vBCCredPres = 100m,
+                xDecPag = declaracoes[0],
+                gIBSCredPres = new gIBSCredPres { pCredPres = 1m },
+                gCBSCredPres = new gIBSCredPres { pCredPres = 9m }
+            };
+            foreach (var credito in new[] { grupo.gIBSCredPres, grupo.gCBSCredPres })
+            {
+                if (suspenso) credito.vCredPresCondSus = valor;
+                else credito.vCredPres = valor;
+            }
+            var xml = Serializar(grupo);
+            new XDocument(xml).Validate(schemas, null);
+            Assert.Equal("04", (string)xml.Element("cCredPres"));
+            foreach (var nome in new[] { "gIBSCredPres", "gCBSCredPres" })
+            {
+                var valores = xml.Element(nome).Elements().Skip(1);
+                var campo = Assert.Single(valores);
+                Assert.Equal(suspenso ? "vCredPresCondSus" : "vCredPres", campo.Name.LocalName);
+                Assert.Equal((decimal)valor, (decimal)campo);
+            }
+            var copia = (gCredPresOper)new XmlSerializer(typeof(gCredPresOper)).Deserialize(xml.CreateReader());
+            Assert.True(XNode.DeepEquals(xml, Serializar(copia)));
+        }
+
+        [Fact]
+        public void CreditoNaoDescartaValorInformadoQuandoHaConflito()
+        {
+            var credito = new gIBSCredPres { vCredPres = 5m, vCredPresCondSus = 2m };
+            var erro = Assert.Throws<InvalidOperationException>(() => Serializar(credito));
+            Assert.Contains("vCredPresCondSus", erro.GetBaseException().Message);
+            credito.vCredPresCondSus = null;
+            Assert.Equal(5m, (decimal)Serializar(credito).Element("vCredPres"));
+        }
+
         [Fact]
         public void CreditoPresumidoValidaDeclaracoesDoPacote010i()
         {
+            var schemas = EsquemaCredito(out var declaracoes);
+
+            var grupo = new gCredPresOper { vBCCredPres = 100.00m, cCredPres = (TipocCredPres)4 };
+            foreach (var declaracao in declaracoes)
+            {
+                grupo.xDecPag = declaracao;
+                new XDocument(Serializar(grupo)).Validate(schemas, null);
+            }
+            grupo.xDecPag = "DECLARACAO";
+            Assert.Throws<XmlSchemaValidationException>(() =>
+                new XDocument(Serializar(grupo)).Validate(schemas, null));
+        }
+
+        private static XmlSchemaSet EsquemaCredito(out string[] declaracoes)
+        {
             var tipos = XDocument.Load(Path.Combine(AppContext.BaseDirectory, "Schemas", "DFeTiposBasicos_v1.00.xsd"));
             XNamespace xs = XmlSchema.Namespace;
-            var declaracoes = tipos.Descendants(xs + "element")
+            declaracoes = tipos.Descendants(xs + "element")
                 .Single(e => (string)e.Attribute("name") == "xDecPag")
                 .Descendants(xs + "enumeration")
                 .Select(e => (string)e.Attribute("value")).ToArray();
@@ -136,15 +225,7 @@ namespace NFe.Utils.Testes
             using (var reader = tipos.CreateReader())
                 schemas.Add(null, reader);
             schemas.Compile();
-            var grupo = new gCredPresOper { vBCCredPres = 100.00m, cCredPres = (TipocCredPres)4 };
-            foreach (var declaracao in declaracoes)
-            {
-                grupo.xDecPag = declaracao;
-                new XDocument(Serializar(grupo)).Validate(schemas, null);
-            }
-            grupo.xDecPag = "DECLARACAO";
-            Assert.Throws<XmlSchemaValidationException>(() =>
-                new XDocument(Serializar(grupo)).Validate(schemas, null));
+            return schemas;
         }
 
         private static XElement Serializar<T>(T valor)
