@@ -110,5 +110,9 @@ namespace NFe.Classes.Informacoes.Emitente
         /// </summary>
         public string ISUFEmit { get; set; }
 
+        public IdentificacaoAdicional gIdentificacaoAdicional { get; set; }
+
+        public gContranotaPR gContranotaPR { get; set; }
+
     }
 }

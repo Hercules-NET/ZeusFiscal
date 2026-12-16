@@ -4,7 +4,7 @@ namespace NFe.Classes.Informacoes.Total
 {
     public class IBSCBSTot
     {
-        private decimal _vBCIBSCBS;
+        private decimal _vBCIBSCBS = 0.00m;
 
         /// <summary>
         /// W35 - Valor total da BC do IBS e da CBS

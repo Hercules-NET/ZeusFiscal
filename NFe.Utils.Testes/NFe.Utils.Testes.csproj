@@ -30,6 +30,10 @@
 	</ItemGroup>
 
 	<ItemGroup>
+		<None Update="NT2025002.Base.xml" CopyToOutputDirectory="PreserveNewest" />
+		<None Include="..\NFe.AppTeste\Schemas\nfe_v4.00.xsd" Link="Schemas\nfe_v4.00.xsd" CopyToOutputDirectory="PreserveNewest" />
+		<None Include="..\NFe.AppTeste\Schemas\leiauteNFe_v4.00.xsd" Link="Schemas\leiauteNFe_v4.00.xsd" CopyToOutputDirectory="PreserveNewest" />
+		<None Include="..\NFe.AppTeste\Schemas\tiposBasico_v4.00.xsd" Link="Schemas\tiposBasico_v4.00.xsd" CopyToOutputDirectory="PreserveNewest" />
 		<None Include="..\NFe.AppTeste\Schemas\DFeTiposBasicos_v1.00.xsd" Link="Schemas\DFeTiposBasicos_v1.00.xsd" CopyToOutputDirectory="PreserveNewest" />
 		<None Include="..\NFe.AppTeste\Schemas\envEvento_v1.00.xsd" Link="Schemas\envEvento_v1.00.xsd" CopyToOutputDirectory="PreserveNewest" />
 		<None Include="..\NFe.AppTeste\Schemas\leiauteEvento_v1.00.xsd" Link="Schemas\leiauteEvento_v1.00.xsd" CopyToOutputDirectory="PreserveNewest" />

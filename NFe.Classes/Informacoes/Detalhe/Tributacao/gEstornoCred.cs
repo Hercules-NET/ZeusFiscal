@@ -24,5 +24,8 @@ namespace NFe.Classes.Informacoes.Detalhe.Tributacao
             get => _vCBSEstCred.Arredondar(2);
             set => _vCBSEstCred = value.Arredondar(2);
         }
+
+        [XmlElement(Order = 3)]
+        public string dPerda { get; set; }
     }
 }

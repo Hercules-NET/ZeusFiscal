@@ -4,11 +4,11 @@ namespace NFe.Classes.Informacoes.Total
 {
     public class gCBSTotal
     {
-        private decimal _vDif;
-        private decimal _vDevTrib;
-        private decimal _vCBS;
-        private decimal _vCredPres;
-        private decimal _vCredPresCondSus;
+        private decimal _vDif = 0.00m;
+        private decimal _vDevTrib = 0.00m;
+        private decimal _vCBS = 0.00m;
+        private decimal _vCredPres = 0.00m;
+        private decimal _vCredPresCondSus = 0.00m;
 
         // W53
         [XmlElement(Order = 1)]

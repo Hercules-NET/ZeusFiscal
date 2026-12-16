@@ -298,7 +298,11 @@ namespace NFe.Classes.Informacoes.Identificacao.Tipos
 
         [Description("Desenquadramento do SN")]
         [XmlEnum("08")]
-        tdDesenquadramentoSN = 08
+        tdDesenquadramentoSN = 08,
+
+        [Description("Retorno por recusa parcial na entrega (emitida pelo destinatário)")]
+        [XmlEnum("09")]
+        tdRetornoRecusaParcialEntrega = 09
     }
 
     /// <summary>
@@ -578,8 +582,16 @@ namespace NFe.Classes.Informacoes.Identificacao.Tipos
 
     public enum indBemMovelUsado
     {
-        [Description("Bem Móvel Usado")]
+        [Description("Aquisição ou revenda de bem móvel usado")]
         [XmlEnum("1")]
         BemMovelUsado = 1,
+
+        [Description("Venda de bens de capital usados")]
+        [XmlEnum("2")]
+        VendaBensCapitalUsados = 2,
+
+        [Description("Revenda de bens de capital")]
+        [XmlEnum("3")]
+        RevendaBensCapital = 3,
     }
 }

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Xml.Serialization;
 using NFe.Classes.Informacoes.Detalhe.Observacao;
 using NFe.Classes.Informacoes.Detalhe.Tributacao;
@@ -47,8 +48,21 @@ namespace NFe.Classes.Informacoes.Detalhe
             set => _vItem = value.Arredondar(2);
         }
 
-        // VC01
-        public DFeReferenciado DFeReferenciado { get; set; }
+        // VC01 - até 99 referências por item no XSD 010i.
+        [XmlElement("DFeReferenciado")]
+        public List<DFeReferenciado> DFeReferenciados { get; set; }
+
+        // Compatibilidade de código com consumidores da propriedade singular anterior.
+        [XmlIgnore]
+        public DFeReferenciado DFeReferenciado
+        {
+            get => DFeReferenciados != null && DFeReferenciados.Count > 0 ? DFeReferenciados[0] : null;
+            set => DFeReferenciados = value == null ? null : new List<DFeReferenciado> { value };
+        }
+
+        // VD01 - antecipação de pagamento por item.
+        [XmlElement("gPagAntecipado")]
+        public gPagAntecipadoItem gPagAntecipado { get; set; }
 
         public bool ShouldSerializevItem()
         {
