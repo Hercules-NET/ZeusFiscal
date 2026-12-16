@@ -135,14 +135,10 @@ namespace DFe.Utils.Assinatura
 
 #if NET9_0_OR_GREATER
         /// <summary>
-        /// Mantém provedor, nome da chave e alias gravados no PFX, como o construtor fazia
+        /// O mesmo que o construtor do X509Certificate2 usa quando há senha: mantém provedor, nome da chave e alias gravados no PFX e não
+        /// limita as iterações. O Pkcs12LoaderLimits padrão recusa certificados A1 válidos (mais de 300.000 iterações ou atributo duplicado)
         /// </summary>
-        private static readonly Pkcs12LoaderLimits LimitesPkcs12 = new Pkcs12LoaderLimits
-        {
-            PreserveStorageProvider = true,
-            PreserveKeyName = true,
-            PreserveCertificateAlias = true
-        };
+        private static readonly Pkcs12LoaderLimits LimitesPkcs12 = Pkcs12LoaderLimits.DangerousNoLimits;
 #endif
 
         /// <summary>
