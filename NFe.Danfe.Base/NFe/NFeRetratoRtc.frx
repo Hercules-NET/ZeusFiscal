@@ -281,8 +281,6 @@
 		isBc = FormatarValorRTC(impostoSeletivo.vBCIS);
 		isAliq = FormatarAliquotaRTC(impostoSeletivo.pIS);
 		isValor = FormatarValorRTC(impostoSeletivo.vIS);
-		// So por quantidade: nao ha base nem aliquota percentual
-		if (impostoSeletivo.adRemIS.HasValue &amp;&amp; impostoSeletivo.pIS == 0) isBc = isAliq = &quot;&quot;;
 		}
 
 		// Uma linha por tributo em cada bloco: { rotulo, base } e { rotulo, aliquota, valor }
@@ -292,11 +290,12 @@
 
 		bases.Add(new[] { &quot;ICMS&quot;, icmsBc });
 		esquerda.Add(new[] { &quot;ICMS&quot;, icmsAliq, icmsValor });
-		if (ibsCbs != null &amp;&amp; ibsCbs.gIBSCBSMono != null)
+		var monofasico = ibsCbs != null &amp;&amp; ibsCbs.gIBSCBSMono != null;
+		if (monofasico)
 		{
 		foreach (var linha in LinhasMonofasico(ibsCbs.gIBSCBSMono))
 		{
-		if (linha[1] != &quot;&quot;) bases.Add(new[] { linha[0], linha[1] });
+		bases.Add(new[] { linha[0], linha[1] });
 		esquerda.Add(new[] { linha[0], linha[2], linha[3] });
 		}
 		}
@@ -308,16 +307,31 @@
 		direita.Add(new[] { &quot;/ CBS&quot;, cbsAliq, cbsValor });
 		}
 		direita.Add(new[] { &quot;/ IPI&quot;, ipiAliq, ipiValor });
+
+		// IS (item 4.5): percentual, por quantidade ou os dois, uma linha para cada. O vIS e o total e sai uma vez so
+		var isPorQuantidade = impostoSeletivo != null &amp;&amp; impostoSeletivo.adRemIS.HasValue;
+		var isPercentual = !isPorQuantidade || impostoSeletivo.pIS != 0;
+		if (isPercentual)
+		{
 		bases.Add(new[] { &quot;IS&quot;, isBc });
 		direita.Add(new[] { &quot;/ IS&quot;, isAliq, isValor });
-		if (impostoSeletivo != null &amp;&amp; impostoSeletivo.adRemIS.HasValue)
+		}
+		if (isPorQuantidade)
 		{
-		// IS por quantidade (item 4.5): quantidade, unidade e valor por unidade na linha de baixo
-		bases.Add(new[] { &quot;&quot;, FormatarQuantidadeOpcional(impostoSeletivo.qTrib) });
-		bases.Add(new[] { &quot;&quot;, impostoSeletivo.uTrib });
-		direita.Add(new[] { &quot;&quot;, FormatarQuantidadeOpcional(impostoSeletivo.adRemIS), &quot;&quot; });
+		// A unidade vai no rotulo da base; com 6 letras, o maximo do XML, so ela cabe na coluna
+		var unidade = impostoSeletivo.uTrib ?? &quot;&quot;;
+		bases.Add(new[] { unidade.Length &gt; 5 ? unidade : &quot;IS &quot; + unidade, FormatarQuantidadeOpcional(impostoSeletivo.qTrib) });
+		direita.Add(new[] { isPercentual ? &quot;&quot; : &quot;/ IS&quot;, FormatarQuantidadeOpcional(impostoSeletivo.adRemIS), isPercentual ? &quot;&quot; : isValor });
 		}
 		bases.Add(new[] { &quot;IPI&quot;, ipiBc });
+
+		// O item comum segue o modelo da NT, com todas as linhas. Estes tem linhas a mais: as sem valor nao sao impressas
+		if (monofasico || isPorQuantidade)
+		{
+		bases.RemoveAll(x =&gt; x[1] == &quot;&quot;);
+		esquerda.RemoveAll(x =&gt; x[1] == &quot;&quot; &amp;&amp; x[2] == &quot;&quot;);
+		direita.RemoveAll(x =&gt; x[1] == &quot;&quot; &amp;&amp; x[2] == &quot;&quot;);
+		}
 
 		prodBcLCell.Text = Coluna(bases, 0);
 		prodBcVCell.Text = Coluna(bases, 1);
