@@ -283,19 +283,67 @@
 		isValor = FormatarValorRTC(impostoSeletivo.vIS);
 		}
 
-		var nl = Environment.NewLine;
-		prodBcLCell.Text = &quot;ICMS&quot; + nl + &quot;IBS / CBS&quot; + nl + &quot;IS&quot; + nl + &quot;IPI&quot;;
-		prodBcVCell.Text = icmsBc + nl + ibsCbsBc + nl + isBc + nl + ipiBc;
-		prodAlqLACell.Text = &quot;ICMS&quot; + nl + &quot;IBS UF&quot; + nl + &quot;IBS MUN&quot;;
-		prodAlqVACell.Text = icmsAliq + nl + ibsUfAliq + nl + ibsMunAliq;
-		prodAlqLBCell.Text = &quot;/ CBS&quot; + nl + &quot;/ IPI&quot; + nl + &quot;/ IS&quot;;
-		prodAlqVBCell.Text = cbsAliq + nl + ipiAliq + nl + isAliq;
-		prodVlrLACell.Text = prodAlqLACell.Text;
-		prodVlrVACell.Text = icmsValor + nl + ibsUfValor + nl + ibsMunValor;
-		prodVlrLBCell.Text = prodAlqLBCell.Text;
-		prodVlrVBCell.Text = cbsValor + nl + ipiValor + nl + isValor;
+		// Uma linha por tributo em cada bloco: { rotulo, base } e { rotulo, aliquota, valor }
+		var bases = new List&lt;string[]&gt;();
+		var esquerda = new List&lt;string[]&gt;();
+		var direita = new List&lt;string[]&gt;();
+
+		bases.Add(new[] { &quot;ICMS&quot;, icmsBc });
+		esquerda.Add(new[] { &quot;ICMS&quot;, icmsAliq, icmsValor });
+		var monofasico = ibsCbs != null &amp;&amp; ibsCbs.gIBSCBSMono != null;
+		if (monofasico)
+		{
+		foreach (var linha in LinhasMonofasico(ibsCbs.gIBSCBSMono))
+		{
+		bases.Add(new[] { linha[0], linha[1] });
+		esquerda.Add(new[] { linha[0], linha[2], linha[3] });
+		}
+		}
+		else
+		{
+		bases.Add(new[] { &quot;IBS / CBS&quot;, ibsCbsBc });
+		esquerda.Add(new[] { &quot;IBS UF&quot;, ibsUfAliq, ibsUfValor });
+		esquerda.Add(new[] { &quot;IBS MUN&quot;, ibsMunAliq, ibsMunValor });
+		direita.Add(new[] { &quot;/ CBS&quot;, cbsAliq, cbsValor });
+		}
+		direita.Add(new[] { &quot;/ IPI&quot;, ipiAliq, ipiValor });
+
+		// IS (item 4.5): percentual, por quantidade ou os dois, uma linha para cada. O vIS e o total e sai uma vez so
+		var isPorQuantidade = impostoSeletivo != null &amp;&amp; impostoSeletivo.adRemIS.HasValue;
+		var isPercentual = !isPorQuantidade || impostoSeletivo.pIS != 0;
+		if (isPercentual)
+		{
+		bases.Add(new[] { &quot;IS&quot;, isBc });
+		direita.Add(new[] { &quot;/ IS&quot;, isAliq, isValor });
+		}
+		if (isPorQuantidade)
+		{
+		// A unidade vai no rotulo da base; com 6 letras, o maximo do XML, so ela cabe na coluna
+		var unidade = impostoSeletivo.uTrib ?? &quot;&quot;;
+		bases.Add(new[] { unidade.Length &gt; 5 ? unidade : &quot;IS &quot; + unidade, FormatarQuantidadeOpcional(impostoSeletivo.qTrib) });
+		direita.Add(new[] { isPercentual ? &quot;&quot; : &quot;/ IS&quot;, FormatarQuantidadeOpcional(impostoSeletivo.adRemIS), isPercentual ? &quot;&quot; : isValor });
+		}
+		bases.Add(new[] { &quot;IPI&quot;, ipiBc });
+
+		// O item comum segue o modelo da NT, com todas as linhas. Estes tem linhas a mais: as sem valor nao sao impressas
+		if (monofasico || isPorQuantidade)
+		{
+		bases.RemoveAll(x =&gt; x[1] == &quot;&quot;);
+		esquerda.RemoveAll(x =&gt; x[1] == &quot;&quot; &amp;&amp; x[2] == &quot;&quot;);
+		direita.RemoveAll(x =&gt; x[1] == &quot;&quot; &amp;&amp; x[2] == &quot;&quot;);
+		}
+
+		prodBcLCell.Text = Coluna(bases, 0);
+		prodBcVCell.Text = Coluna(bases, 1);
+		prodAlqLACell.Text = prodVlrLACell.Text = Coluna(esquerda, 0);
+		prodAlqVACell.Text = Coluna(esquerda, 1);
+		prodVlrVACell.Text = Coluna(esquerda, 2);
+		prodAlqLBCell.Text = prodVlrLBCell.Text = Coluna(direita, 0);
+		prodAlqVBCell.Text = Coluna(direita, 1);
+		prodVlrVBCell.Text = Coluna(direita, 2);
 
 		// Quantidade / unidade / valores
+		var nl = Environment.NewLine;
 		var imprimirUnidQtdeValor = (ImprimirUnidQtdeValor)Report.GetParameterValue(&quot;ImprimirUnidQtdeValor&quot;);
 		var imprimirTotalLiquido = (bool)Report.GetParameterValue(&quot;ImprimirTotalLiquido&quot;);
 		var uCom = ((String)Report.GetColumnValue(&quot;NFe.NFe.infNFe.det.prod.uCom&quot;));
@@ -326,6 +374,62 @@
 		prodValorUnitarioCell.Text = FormatNumber(vUnCom, decimaisValorUnitario) + nl + nl + FormatNumber(vUnTrib, decimaisValorUnitario);
 		break;
 		}
+		}
+
+		private static string Coluna(List&lt;string[]&gt; linhas, int indice)
+		{
+		return string.Join(Environment.NewLine, linhas.Select(x =&gt; x[indice]).ToArray());
+		}
+
+		private string[] LinhaTributo(string rotulo, Nullable&lt;decimal&gt; baseCalculo, Nullable&lt;decimal&gt; aliquota, string sufixo, decimal valor)
+		{
+		return new[] { rotulo, FormatarQuantidadeOpcional(baseCalculo), FormatarQuantidadeOpcional(aliquota) + sufixo, FormatarValorRTC(valor) };
+		}
+
+		// IBS / CBS monofasico (NT 2026.010 - item 4.4): uma linha por subgrupo informado. Ad rem: base em quantidade e aliquota em valor por unidade, sem %
+		// RET = sujeito a retencao, ANT = retido anteriormente, BIO = diferenca do biocombustivel
+		private List&lt;string[]&gt; LinhasMonofasico(gIBSCBSMono mono)
+		{
+		var linhas = new List&lt;string[]&gt;();
+
+		var ibs = mono.gIBSMonoAdRem;
+		if (ibs != null)
+		{
+		if (ibs.gMonoPadrao != null) linhas.Add(LinhaTributo(&quot;IBS&quot;, ibs.gMonoPadrao.qBCMono, ibs.gMonoPadrao.adRemIBS, &quot;&quot;, ibs.gMonoPadrao.vIBSMono));
+		if (ibs.gMonoReten != null) linhas.Add(LinhaTributo(&quot;IBS RET&quot;, ibs.gMonoReten.qBCMonoReten, ibs.gMonoReten.adRemIBSReten, &quot;&quot;, ibs.gMonoReten.vIBSMonoReten));
+		if (ibs.gMonoRet != null) linhas.Add(LinhaTributo(&quot;IBS ANT&quot;, null, null, &quot;&quot;, ibs.gMonoRet.vIBSMonoRet));
+		if (ibs.gpBioDiferenca != null) linhas.Add(LinhaTributo(&quot;IBS BIO&quot;, ibs.gpBioDiferenca.qBCBioComb, null, &quot;&quot;, ibs.gpBioDiferenca.vIBSDiferenca));
+		}
+
+		var ibsPerc = mono.gIBSMonoAdValorem;
+		if (ibsPerc != null)
+		{
+		if (ibsPerc.gMonoPadrao != null) linhas.Add(LinhaTributo(&quot;IBS UF&quot;, ibsPerc.gMonoPadrao.vBCMono, ibsPerc.gMonoPadrao.pAliqMonoUF, &quot;%&quot;, ibsPerc.gMonoPadrao.vIBSMonoUF));
+		if (ibsPerc.gMonoPadrao != null) linhas.Add(LinhaTributo(&quot;IBS MUN&quot;, ibsPerc.gMonoPadrao.vBCMono, ibsPerc.gMonoPadrao.pAliqMonoMun, &quot;%&quot;, ibsPerc.gMonoPadrao.vIBSMonoMun));
+		if (ibsPerc.gMonoReten != null) linhas.Add(LinhaTributo(&quot;IBS RET&quot;, ibsPerc.gMonoReten.vBCMonoReten, ibsPerc.gMonoReten.pAliqMonoReten, &quot;%&quot;, ibsPerc.gMonoReten.vIBSMonoReten));
+		if (ibsPerc.gMonoRet != null) linhas.Add(LinhaTributo(&quot;IBS ANT&quot;, null, null, &quot;&quot;, ibsPerc.gMonoRet.vIBSMonoRet));
+		if (ibsPerc.gpBioDiferenca != null) linhas.Add(LinhaTributo(&quot;IBS BIO&quot;, ibsPerc.gpBioDiferenca.qBCBioComb, null, &quot;&quot;, ibsPerc.gpBioDiferenca.vIBSDiferenca));
+		}
+
+		var cbs = mono.gCBSMonoAdRem;
+		if (cbs != null)
+		{
+		if (cbs.gMonoPadrao != null) linhas.Add(LinhaTributo(&quot;CBS&quot;, cbs.gMonoPadrao.qBCMono, cbs.gMonoPadrao.adRemCBS, &quot;&quot;, cbs.gMonoPadrao.vCBSMono));
+		if (cbs.gMonoReten != null) linhas.Add(LinhaTributo(&quot;CBS RET&quot;, cbs.gMonoReten.qBCMonoReten, cbs.gMonoReten.adRemCBSReten, &quot;&quot;, cbs.gMonoReten.vCBSMonoReten));
+		if (cbs.gMonoRet != null) linhas.Add(LinhaTributo(&quot;CBS ANT&quot;, null, null, &quot;&quot;, cbs.gMonoRet.vCBSMonoRet));
+		if (cbs.gpBioDiferenca != null) linhas.Add(LinhaTributo(&quot;CBS BIO&quot;, cbs.gpBioDiferenca.qBCBioComb, null, &quot;&quot;, cbs.gpBioDiferenca.vCBSDiferenca));
+		}
+
+		var cbsPerc = mono.gCBSMonoAdValorem;
+		if (cbsPerc != null)
+		{
+		if (cbsPerc.gMonoPadrao != null) linhas.Add(LinhaTributo(&quot;CBS&quot;, cbsPerc.gMonoPadrao.vBCMono, cbsPerc.gMonoPadrao.pAliqMonoCBS, &quot;%&quot;, cbsPerc.gMonoPadrao.vCBSMono));
+		if (cbsPerc.gMonoReten != null) linhas.Add(LinhaTributo(&quot;CBS RET&quot;, cbsPerc.gMonoReten.vBCMonoReten, cbsPerc.gMonoReten.pAliqMonoReten, &quot;%&quot;, cbsPerc.gMonoReten.vCBSMonoReten));
+		if (cbsPerc.gMonoRet != null) linhas.Add(LinhaTributo(&quot;CBS ANT&quot;, null, null, &quot;&quot;, cbsPerc.gMonoRet.vCBSMonoRet));
+		if (cbsPerc.gpBioDiferenca != null) linhas.Add(LinhaTributo(&quot;CBS BIO&quot;, cbsPerc.gpBioDiferenca.qBCBioComb, null, &quot;&quot;, cbsPerc.gpBioDiferenca.vCBSDiferenca));
+		}
+
+		return linhas;
 		}
 
 		private static readonly CultureInfo CulturaRTC = new CultureInfo(&quot;pt-BR&quot;);
