@@ -2,10 +2,10 @@ namespace NFe.Classes.Informacoes.Detalhe.Tributacao.Federal
 {
     public class II
     {
-        private decimal _vBc;
-        private decimal _vDespAdu;
-        private decimal _vIi;
-        private decimal _vIof;
+        private decimal _vBc = 0.00m;
+        private decimal _vDespAdu = 0.00m;
+        private decimal _vIi = 0.00m;
+        private decimal _vIof = 0.00m;
 
         /// <summary>
         ///     P02 - Valor BC do Imposto de Importação

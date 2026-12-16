@@ -4,9 +4,9 @@ namespace NFe.Classes.Informacoes.Total
 {
     public class gIBSTotal
     {
-        private decimal _vIBS;
-        private decimal _vCredPres;
-        private decimal _vCredPresCondSus;
+        private decimal _vIBS = 0.00m;
+        private decimal _vCredPres = 0.00m;
+        private decimal _vCredPresCondSus = 0.00m;
 
         /// <summary>
         /// W37 - Grupo total do IBS da UF

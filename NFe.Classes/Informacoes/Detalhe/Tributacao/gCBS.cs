@@ -15,20 +15,25 @@ namespace NFe.Classes.Informacoes.Detalhe.Tributacao
             set => _pGBS = value.Arredondar(4);
         }
 
-        // UB40
         [XmlElement(Order = 2)]
+        public int? indTransicao408 { get; set; }
+
+        public bool ShouldSerializeindTransicao408() => indTransicao408.HasValue;
+
+        // UB40
+        [XmlElement(Order = 3)]
         public gDif gDif { get; set; }
 
         // UB43
-        [XmlElement(Order = 3)]
+        [XmlElement(Order = 4)]
         public gDevTrib gDevTrib { get; set; }
 
         // UB45
-        [XmlElement(Order = 4)]
+        [XmlElement(Order = 5)]
         public gRed gRed { get; set; }
 
         // UB67
-        [XmlElement(Order = 5)]
+        [XmlElement(Order = 6)]
         public decimal vCBS
         {
             get => _vGBS.Arredondar(2);

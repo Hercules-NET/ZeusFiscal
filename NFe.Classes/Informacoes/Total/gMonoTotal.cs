@@ -4,12 +4,12 @@ namespace NFe.Classes.Informacoes.Total
 {
     public class gMonoTotal
     {
-        private decimal _vIBSMono;
-        private decimal _vCBSMono;
-        private decimal _vIBSMonoReten;
-        private decimal _vCBSMonoReten;
-        private decimal _vIBSMonoRet;
-        private decimal _vCBSMonoRet;
+        private decimal _vIBSMono = 0.00m;
+        private decimal _vCBSMono = 0.00m;
+        private decimal _vIBSMonoReten = 0.00m;
+        private decimal _vCBSMonoReten = 0.00m;
+        private decimal _vIBSMonoRet = 0.00m;
+        private decimal _vCBSMonoRet = 0.00m;
 
         // W58
         [XmlElement(Order = 1)]

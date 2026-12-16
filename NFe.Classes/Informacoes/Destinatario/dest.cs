@@ -128,6 +128,10 @@ namespace NFe.Classes.Informacoes.Destinatario
         /// </summary>
         public string email { get; set; }
 
+        public string cCIBObra { get; set; }
+
+        public IdentificacaoAdicional gIdentificacaoAdicional { get; set; }
+
         public bool ShouldSerializeindIEDest()
         {
             return indIEDest.HasValue;

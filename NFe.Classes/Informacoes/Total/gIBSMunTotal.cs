@@ -4,9 +4,9 @@ namespace NFe.Classes.Informacoes.Total
 {
     public class gIBSMunTotal
     {
-        private decimal _vDif;
-        private decimal _vDevTrib;
-        private decimal _vIBSMun;
+        private decimal _vDif = 0.00m;
+        private decimal _vDevTrib = 0.00m;
+        private decimal _vIBSMun = 0.00m;
 
         // W43
         [XmlElement(Order = 1)]

@@ -117,6 +117,8 @@ namespace NFe.Classes.Informacoes.Detalhe
         /// </summary>
         public string EXTIPI { get; set; }
 
+        public string nDPI { get; set; }
+
         /// <summary>
         ///     I08 - Código Fiscal de Operações e Prestações
         /// </summary>
@@ -294,6 +296,7 @@ namespace NFe.Classes.Informacoes.Detalhe
         [XmlElement("med", typeof(med))]
         [XmlElement("arma", typeof(arma))]
         [XmlElement("comb", typeof(comb))]
+        [XmlElement("identProd", typeof(identProd))]
         public List<ProdutoEspecifico> ProdutoEspecifico
         {
             get { return _produtoEspecifico; }

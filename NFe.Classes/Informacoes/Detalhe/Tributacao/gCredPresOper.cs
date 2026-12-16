@@ -18,12 +18,15 @@ namespace NFe.Classes.Informacoes.Detalhe.Tributacao
         [XmlElement(Order = 2)]
         public TipocCredPres cCredPres { get; set; }
 
-        // UB123
         [XmlElement(Order = 3)]
+        public string xDecPag { get; set; }
+
+        // UB123
+        [XmlElement(Order = 4)]
         public gIBSCredPres gIBSCredPres { get; set; }
 
         // UB127
-        [XmlElement(Order = 4)]
+        [XmlElement(Order = 5)]
         public gIBSCredPres gCBSCredPres { get; set; }
     }
 }

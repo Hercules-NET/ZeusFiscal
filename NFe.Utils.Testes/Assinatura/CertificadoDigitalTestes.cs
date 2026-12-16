@@ -48,6 +48,33 @@ namespace NFe.Utils.Testes.Assinatura
                 AssertConsegueAssinar(certificado);
         }
 
+#if NET10_0_OR_GREATER
+        [Fact]
+        public void ObterCertificado_carrega_pfx_com_mais_iteracoes_que_o_limite_padrao_do_X509CertificateLoader()
+        {
+            // o Pkcs12LoaderLimits padrão para em 300.000 iterações; o construtor do X509Certificate2 (versões anteriores) não tem esse limite
+            byte[] pfx;
+            using (var certificado = CertificadoDeTeste.CriarEmMemoria())
+                pfx = certificado.ExportPkcs12(new PbeParameters(PbeEncryptionAlgorithm.Aes256Cbc, HashAlgorithmName.SHA256, 300001), CertificadoDeTeste.Senha);
+            var arquivo = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N") + ".pfx");
+            File.WriteAllBytes(arquivo, pfx);
+            try
+            {
+                var bytes = new ConfiguracaoCertificado { TipoCertificado = TipoCertificado.A1ByteArray, ArrayBytesArquivo = pfx, Senha = CertificadoDeTeste.Senha };
+                using (var certificado = CertificadoDigital.ObterCertificado(bytes))
+                    AssertConsegueAssinar(certificado);
+
+                var deArquivo = new ConfiguracaoCertificado { TipoCertificado = TipoCertificado.A1Arquivo, Arquivo = arquivo, Senha = CertificadoDeTeste.Senha };
+                using (var certificado = CertificadoDigital.ObterCertificado(deArquivo))
+                    AssertConsegueAssinar(certificado);
+            }
+            finally
+            {
+                File.Delete(arquivo);
+            }
+        }
+#endif
+
         [Fact]
         public void ObterCertificado_com_senha_errada_falha()
         {
