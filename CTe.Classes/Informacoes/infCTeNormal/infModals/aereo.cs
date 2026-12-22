@@ -19,7 +19,7 @@ namespace CTe.Classes.Informacoes.infCTeNormal.infModals
         public string ProxydPrevAereo
         {
             get { return dPrevAereo.ParaDataString(); }
-            set { dPrevAereo = Convert.ToDateTime(dPrevAereo); }
+            set { dPrevAereo = Convert.ToDateTime(value); }
         }
 
         public string xLAgEmi { get; set; }

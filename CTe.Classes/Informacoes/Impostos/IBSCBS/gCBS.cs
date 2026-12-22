@@ -24,7 +24,13 @@ namespace CTe.Classes.Informacoes.Impostos.IBSCBS
         [XmlElement(Order = 4)]
         public gRed gRed { get; set; }
 
+        /// <summary>
+        /// Grupo de operações em áreas incentivadas (ALC/ZFM) com alíquota zero da CBS
+        /// </summary>
         [XmlElement(Order = 5)]
+        public gALCZFMCBS gALCZFMCBS { get; set; }
+
+        [XmlElement(Order = 6)]
         public decimal vCBS
         {
             get => _vGBS.Arredondar(2);
