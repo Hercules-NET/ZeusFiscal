@@ -13,6 +13,7 @@ namespace CTe.Classes
     /// <summary>
     /// CT-e Simplificado processado
     /// </summary>
+    [Obsolete("Não segue o leiaute do CT-e Simplificado (cteSimp_v4.00.xsd). Use CTe.CTeSimplificado.Retorno.procCTeSimp.")]
     [XmlRoot("cteSimpProc", Namespace = "http://www.portalfiscal.inf.br/cte")]
     public class cteSimpProc
     {
