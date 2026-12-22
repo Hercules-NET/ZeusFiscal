@@ -642,7 +642,7 @@ namespace DFe.Testes.ConhecimentoTransporte
         }
 #pragma warning restore 618
 
-        private static CTeSimp CriarMinimo(tpEmis tipoEmissao = tpEmis.teNormal, string cnpjEmitente = CnpjEmitente)
+        internal static CTeSimp CriarMinimo(tpEmis tipoEmissao = tpEmis.teNormal, string cnpjEmitente = CnpjEmitente)
         {
             var dadosChave = ChaveFiscal.ObterChave(
                 Estado.SP, DataEmissao, cnpjEmitente, ModeloDocumento.CTe, 1, 123, (int)tipoEmissao, 12345678);
@@ -727,7 +727,7 @@ namespace DFe.Testes.ConhecimentoTransporte
             };
         }
 
-        private static CTeSimp CriarCompleto(tpEmis tipoEmissao = tpEmis.teNormal)
+        internal static CTeSimp CriarCompleto(tpEmis tipoEmissao = tpEmis.teNormal)
         {
             var cte = CriarMinimo(tipoEmissao);
             var infCte = cte.infCte;
@@ -974,7 +974,7 @@ namespace DFe.Testes.ConhecimentoTransporte
         /// <summary>
         /// Chave de acesso fictícia com dígito verificador válido
         /// </summary>
-        private static string Chave(ModeloDocumento modelo, int numero)
+        internal static string Chave(ModeloDocumento modelo, int numero)
         {
             return ChaveFiscal.ObterChave(Estado.SP, DataEmissao, CnpjEmitente, modelo, 1, numero, 1, 10000000 + numero).Chave;
         }
@@ -1037,7 +1037,7 @@ namespace DFe.Testes.ConhecimentoTransporte
             Assert.AreEqual(string.Empty, erros.ToString(), erros.ToString() + modalDoXml);
         }
 
-        private static string Validar(string xml)
+        internal static string Validar(string xml)
         {
             var erros = new StringBuilder();
             var configuracao = new XmlReaderSettings
