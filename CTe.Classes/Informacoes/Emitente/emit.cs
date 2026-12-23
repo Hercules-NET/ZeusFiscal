@@ -2,7 +2,15 @@ namespace CTe.Classes.Informacoes.Emitente
 {
     public class emit
     {
+        /// <summary>
+        /// CNPJ do emitente. Informar CNPJ ou CPF
+        /// </summary>
         public string CNPJ { get; set; }
+
+        /// <summary>
+        /// CPF do emitente. Informar CNPJ ou CPF. Se null, não aparece no xml
+        /// </summary>
+        public string CPF { get; set; }
 
         public string IE { get; set; }
 
@@ -27,6 +35,11 @@ namespace CTe.Classes.Informacoes.Emitente
         /// Se null, não aparece no xml
         /// </summary>
         public bool CRTSpecified { get { return CRT.HasValue; } }
+
+        /// <summary>
+        /// Inscrição do emitente na SUFRAMA. Se null, não aparece no xml
+        /// </summary>
+        public string ISUFEmit { get; set; }
 
         /// <summary>
         /// Tipo de Regime de Apuração do IBS e da CBS (NT 2026.005)

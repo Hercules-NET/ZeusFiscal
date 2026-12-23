@@ -12,6 +12,7 @@ namespace CTe.Classes.Simplificado.Informacoes
     /// <summary>
     /// Informações do CT-e.
     /// </summary>
+    [Obsolete("Não segue o leiaute do CT-e Simplificado (cteSimp_v4.00.xsd). Use CTe.CTeSimplificado.Informacoes.infCteSimp.")]
     public class infCte
     {
         /// <summary>
@@ -235,6 +236,7 @@ namespace CTe.Classes.Simplificado.Informacoes
     /// <summary>
     /// Detalhamento das entregas/prestações do CT-e Simplificado.
     /// </summary>
+    [Obsolete("Não segue o leiaute do CT-e Simplificado (cteSimp_v4.00.xsd). Use CTe.CTeSimplificado.Informacoes.Detalhe.detSimp.")]
     public class DetEntrega
     {
         /// <summary>

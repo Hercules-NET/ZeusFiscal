@@ -5,6 +5,7 @@ namespace CTe.Classes.Informacoes.Tipos
     /// <summary>
     ///     Forma de emissão da CT-e
     ///     <para>1 - Emissão normal (não em contingência)</para>
+    ///     <para>2 - Contingência offline (NT 2026.004)</para>
     ///     <para>3 - Regime Especial NFF</para>
     ///     <para>4 - Contingência EPEC pela SVC</para>
     ///     <para>5 - Contingência FS-DA, com impressão do DANFE em formulário de segurança</para>
@@ -15,6 +16,8 @@ namespace CTe.Classes.Informacoes.Tipos
     {
         [XmlEnum("1")]
         teNormal = 1,
+        [XmlEnum("2")]
+        teOffLine = 2,
         [XmlEnum("3")]
         teNFF = 3,
         [XmlEnum("4")]

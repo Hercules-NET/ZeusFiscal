@@ -10,6 +10,7 @@ namespace CTe.Classes.Simplificado.Carga
     /// <summary>
     /// Informações da carga do CT-e.
     /// </summary>
+    [Obsolete("Não segue o leiaute do CT-e Simplificado (cteSimp_v4.00.xsd). Use CTe.Classes.Informacoes.infCTeNormal.infCarga.")]
     public class infCarga
     {
         /// <summary>
