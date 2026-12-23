@@ -81,6 +81,9 @@ namespace NFe.Utils.Testes.ConsultaCadastro
         [Theory(DisplayName = "Consulta Cadastro 4.00 -> Cliente escolhido pela UF consultada")]
         [InlineData(Estado.MG, "MG", typeof(Wsdl.ConsultaCadastro.MG.CadConsultaCadastro4))]
         [InlineData(Estado.MG, null, typeof(Wsdl.ConsultaCadastro.MG.CadConsultaCadastro4))]
+        [InlineData(Estado.CE, "MG", typeof(Wsdl.ConsultaCadastro.MG.CadConsultaCadastro4))]
+        [InlineData(Estado.CE, null, typeof(Wsdl.ConsultaCadastro.DEMAIS_UFs.CadConsultaCadastro4))]
+        [InlineData(Estado.MG, "CE", typeof(Wsdl.ConsultaCadastro.DEMAIS_UFs.CadConsultaCadastro4))]
         [InlineData(Estado.SP, "MG", typeof(Wsdl.ConsultaCadastro.MG.CadConsultaCadastro4))]
         [InlineData(Estado.MG, "SP", typeof(Wsdl.ConsultaCadastro.DEMAIS_UFs.CadConsultaCadastro4))]
         [InlineData(Estado.SP, "SP", typeof(Wsdl.ConsultaCadastro.DEMAIS_UFs.CadConsultaCadastro4))]
@@ -94,6 +97,23 @@ namespace NFe.Utils.Testes.ConsultaCadastro
                 var cliente = ServicoNfeFactory.CriaWsdlOutros(ServicoNFe.NfeConsultaCadastro, configuracao, certificado, ufConsultada);
 
                 Assert.IsType(clienteEsperado, cliente);
+            }
+        }
+
+        [Theory]
+        [InlineData(Estado.SP, "CE", VersaoServico.Versao200, typeof(Wsdl.ConsultaCadastro.CE.CadConsultaCadastro2))]
+        [InlineData(Estado.SP, "CE", VersaoServico.Versao310, typeof(Wsdl.ConsultaCadastro.CE.CadConsultaCadastro2))]
+        [InlineData(Estado.CE, "SP", VersaoServico.Versao200, typeof(Wsdl.ConsultaCadastro.DEMAIS_UFs.CadConsultaCadastro2))]
+        [InlineData(Estado.CE, null, VersaoServico.Versao200, typeof(Wsdl.ConsultaCadastro.CE.CadConsultaCadastro2))]
+        public void DeveEscolherClienteLegadoPelaUfConsultada(Estado emitente, string destino, VersaoServico versao, Type esperado)
+        {
+            var configuracao = Configuracao(emitente, TipoAmbiente.Producao);
+            configuracao.VersaoNfeConsultaCadastro = versao;
+
+            using (var certificado = CertificadoDeTeste.CriarEmMemoria())
+            {
+                var cliente = ServicoNfeFactory.CriaWsdlOutros(ServicoNFe.NfeConsultaCadastro, configuracao, certificado, destino);
+                Assert.IsType(esperado, cliente);
             }
         }
 
