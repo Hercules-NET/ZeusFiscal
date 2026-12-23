@@ -59,6 +59,51 @@ namespace NFe.Utils.Testes
             Assert.Equal("https://nfe.fazenda.sp.gov.br/ws/nfeautorizacao4.asmx", url);
         }
 
+        [Theory(DisplayName = "NFe -> Consulta Cadastro -> Versão automática 4.00 com a URL do Portal Nacional")]
+        [InlineData(Estado.AM, TipoAmbiente.Producao, "https://nfe.sefaz.am.gov.br/services2/services/CadConsultaCadastro4")]
+        [InlineData(Estado.AM, TipoAmbiente.Homologacao, "https://homnfe.sefaz.am.gov.br/services2/services/CadConsultaCadastro4")]
+        [InlineData(Estado.PE, TipoAmbiente.Producao, "https://nfe.sefaz.pe.gov.br/nfe-service/services/CadConsultaCadastro4")]
+        [InlineData(Estado.PE, TipoAmbiente.Homologacao, "https://nfehomolog.sefaz.pe.gov.br/nfe-service/services/CadConsultaCadastro4")]
+        [InlineData(Estado.RS, TipoAmbiente.Producao, "https://cad.svrs.rs.gov.br/ws/cadconsultacadastro/cadconsultacadastro4.asmx")]
+        [InlineData(Estado.RS, TipoAmbiente.Homologacao, "https://cad-homologacao.svrs.rs.gov.br/ws/cadconsultacadastro/cadconsultacadastro4.asmx")]
+        [InlineData(Estado.AC, TipoAmbiente.Producao, "https://cad.svrs.rs.gov.br/ws/cadconsultacadastro/cadconsultacadastro4.asmx")]
+        [InlineData(Estado.AC, TipoAmbiente.Homologacao, "https://cad-homologacao.svrs.rs.gov.br/ws/cadconsultacadastro/cadconsultacadastro4.asmx")]
+        [InlineData(Estado.ES, TipoAmbiente.Producao, "https://cad.svrs.rs.gov.br/ws/cadconsultacadastro/cadconsultacadastro4.asmx")]
+        [InlineData(Estado.ES, TipoAmbiente.Homologacao, "https://cad-homologacao.svrs.rs.gov.br/ws/cadconsultacadastro/cadconsultacadastro4.asmx")]
+        [InlineData(Estado.RN, TipoAmbiente.Producao, "https://cad.svrs.rs.gov.br/ws/cadconsultacadastro/cadconsultacadastro4.asmx")]
+        [InlineData(Estado.RN, TipoAmbiente.Homologacao, "https://cad-homologacao.svrs.rs.gov.br/ws/cadconsultacadastro/cadconsultacadastro4.asmx")]
+        [InlineData(Estado.PB, TipoAmbiente.Producao, "https://cad.svrs.rs.gov.br/ws/cadconsultacadastro/cadconsultacadastro4.asmx")]
+        [InlineData(Estado.PB, TipoAmbiente.Homologacao, "https://cad-homologacao.svrs.rs.gov.br/ws/cadconsultacadastro/cadconsultacadastro4.asmx")]
+        [InlineData(Estado.SC, TipoAmbiente.Producao, "https://cad.svrs.rs.gov.br/ws/cadconsultacadastro/cadconsultacadastro4.asmx")]
+        [InlineData(Estado.SC, TipoAmbiente.Homologacao, "https://cad-homologacao.svrs.rs.gov.br/ws/cadconsultacadastro/cadconsultacadastro4.asmx")]
+        public void DeveConsultaCadastroUsarUrl4DoPortalNacional(Estado uf, TipoAmbiente tipoAmbiente, string urlEsperada)
+        {
+            var cfgServico = new ConfiguracaoServico
+            {
+                DefineVersaoServicosAutomaticamente = true,
+                ModeloDocumento = ModeloDocumento.NFe,
+                tpEmis = TipoEmissao.teNormal,
+                VersaoLayout = VersaoServico.Versao400,
+                cUF = uf,
+                tpAmb = tipoAmbiente
+            };
+
+            Assert.Equal(VersaoServico.Versao400, cfgServico.VersaoNfeConsultaCadastro);
+            Assert.Equal(urlEsperada, Enderecador.ObterUrlServico(ServicoNFe.NfeConsultaCadastro, cfgServico));
+        }
+
+        [Theory(DisplayName = "NFe -> Consulta Cadastro -> Endereços 2.00 mantidos")]
+        [InlineData(Estado.AM, TipoAmbiente.Producao, "https://nfe.sefaz.am.gov.br/services2/services/cadconsultacadastro2")]
+        [InlineData(Estado.PE, TipoAmbiente.Producao, "https://nfe.sefaz.pe.gov.br/nfe-service/services/CadConsultaCadastro2")]
+        [InlineData(Estado.ES, TipoAmbiente.Homologacao, "https://app.sefaz.es.gov.br/ConsultaCadastroService/CadConsultaCadastro2.asmx")]
+        [InlineData(Estado.SC, TipoAmbiente.Homologacao, "https://cad-homologacao.svrs.rs.gov.br/ws/cadconsultacadastro/cadconsultacadastro2.asmx")]
+        public void DeveConsultaCadastroManterUrl2(Estado uf, TipoAmbiente tipoAmbiente, string urlEsperada)
+        {
+            var url = Enderecador.ObterUrlServico(ServicoNFe.NfeConsultaCadastro, VersaoServico.Versao200, uf,
+                tipoAmbiente, ModeloDocumento.NFe, TipoEmissao.teNormal);
+            Assert.Equal(urlEsperada, url);
+        }
+
         [Theory(DisplayName = "NFCe -> GO -> Conciliação Financeira (ECONF) -> WS de eventos próprio da UF")]
         [InlineData(ServicoNFe.RecepcaoEventoConciliacaoFinanceiraNFe, TipoAmbiente.Producao, "https://nfe.sefaz.go.gov.br/nfe/services/NFeRecepcaoEvento4?wsdl")]
         [InlineData(ServicoNFe.RecepcaoEventoCancConciliacaoFinanceiraNFe, TipoAmbiente.Producao, "https://nfe.sefaz.go.gov.br/nfe/services/NFeRecepcaoEvento4?wsdl")]
