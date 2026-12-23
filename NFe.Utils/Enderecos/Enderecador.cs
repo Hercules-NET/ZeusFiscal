@@ -196,6 +196,7 @@ namespace NFe.Utils.Enderecos
                 addServico(new[] { ServicoNFe.NfeInutilizacao }, versao4, hom, emissao, Estado.AM, nfe, "https://homnfe.sefaz.am.gov.br/services2/services/NfeInutilizacao4");
                 addServico(new[] { ServicoNFe.NfeConsultaProtocolo }, versao4, hom, emissao, Estado.AM, nfe, "https://homnfe.sefaz.am.gov.br/services2/services/NfeConsulta4");
                 addServico(new[] { ServicoNFe.NfeStatusServico }, versao4, hom, emissao, Estado.AM, nfe, "https://homnfe.sefaz.am.gov.br/services2/services/NfeStatusServico4");
+                addServico(new[] { ServicoNFe.NfeConsultaCadastro }, versao4, hom, emissao, Estado.AM, nfe, "https://homnfe.sefaz.am.gov.br/services2/services/CadConsultaCadastro4");
                 addServico(eventoCceCanc, versao4, hom, emissao, Estado.AM, nfe, "https://homnfe.sefaz.am.gov.br/services2/services/RecepcaoEvento4");
                 addServico(new[] { ServicoNFe.NFeAutorizacao }, versao4, hom, emissao, Estado.AM, nfe, "https://homnfe.sefaz.am.gov.br/services2/services/NfeAutorizacao4");
                 addServico(new[] { ServicoNFe.NFeRetAutorizacao }, versao4, hom, emissao, Estado.AM, nfe, "https://homnfe.sefaz.am.gov.br/services2/services/NfeRetAutorizacao4");
@@ -246,6 +247,7 @@ namespace NFe.Utils.Enderecos
                 addServico(new[] { ServicoNFe.NfeInutilizacao }, versao4, prod, emissao, Estado.AM, nfe, "https://nfe.sefaz.am.gov.br/services2/services/NfeInutilizacao4");
                 addServico(new[] { ServicoNFe.NfeConsultaProtocolo }, versao4, prod, emissao, Estado.AM, nfe, "https://nfe.sefaz.am.gov.br/services2/services/NfeConsulta4");
                 addServico(new[] { ServicoNFe.NfeStatusServico }, versao4, prod, emissao, Estado.AM, nfe, "https://nfe.sefaz.am.gov.br/services2/services/NfeStatusServico4");
+                addServico(new[] { ServicoNFe.NfeConsultaCadastro }, versao4, prod, emissao, Estado.AM, nfe, "https://nfe.sefaz.am.gov.br/services2/services/CadConsultaCadastro4");
                 addServico(eventoCceCanc, versao4, prod, emissao, Estado.AM, nfe, "https://nfe.sefaz.am.gov.br/services2/services/RecepcaoEvento4");
                 addServico(new[] { ServicoNFe.NFeAutorizacao }, versao4, prod, emissao, Estado.AM, nfe, "https://nfe.sefaz.am.gov.br/services2/services/NfeAutorizacao4");
                 addServico(new[] { ServicoNFe.NFeRetAutorizacao }, versao4, prod, emissao, Estado.AM, nfe, "https://nfe.sefaz.am.gov.br/services2/services/NfeRetAutorizacao4");
@@ -875,6 +877,7 @@ namespace NFe.Utils.Enderecos
                 addServico(new[] { ServicoNFe.NfeInutilizacao }, versao4, prod, emissao, Estado.PE, nfe, "https://nfe.sefaz.pe.gov.br/nfe-service/services/NFeInutilizacao4");
                 addServico(new[] { ServicoNFe.NfeConsultaProtocolo }, versao4, prod, emissao, Estado.PE, nfe, "https://nfe.sefaz.pe.gov.br/nfe-service/services/NFeConsultaProtocolo4");
                 addServico(new[] { ServicoNFe.NfeStatusServico }, versao4, prod, emissao, Estado.PE, nfe, "https://nfe.sefaz.pe.gov.br/nfe-service/services/NFeStatusServico4");
+                addServico(new[] { ServicoNFe.NfeConsultaCadastro }, versao4, prod, emissao, Estado.PE, nfe, "https://nfe.sefaz.pe.gov.br/nfe-service/services/CadConsultaCadastro4");
                 addServico(eventoCceCanc, versao4, prod, emissao, Estado.PE, nfe, "https://nfe.sefaz.pe.gov.br/nfe-service/services/NFeRecepcaoEvento4");
                 addServico(new[] { ServicoNFe.NFeAutorizacao }, versao4, prod, emissao, Estado.PE, nfe, "https://nfe.sefaz.pe.gov.br/nfe-service/services/NFeAutorizacao4");
                 addServico(new[] { ServicoNFe.NFeRetAutorizacao }, versao4, prod, emissao, Estado.PE, nfe, "https://nfe.sefaz.pe.gov.br/nfe-service/services/NFeRetAutorizacao4");
@@ -1051,6 +1054,7 @@ namespace NFe.Utils.Enderecos
                 addServico(new[] { ServicoNFe.NfeInutilizacao }, versao4, hom, emissao, Estado.RS, nfe, "https://nfe-homologacao.sefazrs.rs.gov.br/ws/nfeinutilizacao/nfeinutilizacao4.asmx");
                 addServico(new[] { ServicoNFe.NfeConsultaProtocolo }, versao4, hom, emissao, Estado.RS, nfe, "https://nfe-homologacao.sefazrs.rs.gov.br/ws/NfeConsulta/NfeConsulta4.asmx");
                 addServico(new[] { ServicoNFe.NfeStatusServico }, versao4, hom, emissao, Estado.RS, nfe, "https://nfe-homologacao.sefazrs.rs.gov.br/ws/NfeStatusServico/NfeStatusServico4.asmx");
+                addServico(new[] { ServicoNFe.NfeConsultaCadastro }, versao4, hom, emissao, Estado.RS, nfe, "https://cad-homologacao.svrs.rs.gov.br/ws/cadconsultacadastro/cadconsultacadastro4.asmx");
                 addServico(eventoCceCanc, versao4, hom, emissao, Estado.RS, nfe, "https://nfe-homologacao.sefazrs.rs.gov.br/ws/recepcaoevento/recepcaoevento4.asmx");
                 addServico(new[] { ServicoNFe.NFeAutorizacao }, versao4, hom, emissao, Estado.RS, nfe, "https://nfe-homologacao.sefazrs.rs.gov.br/ws/NfeAutorizacao/NFeAutorizacao4.asmx");
                 addServico(new[] { ServicoNFe.NFeRetAutorizacao }, versao4, hom, emissao, Estado.RS, nfe, "https://nfe-homologacao.sefazrs.rs.gov.br/ws/NfeRetAutorizacao/NFeRetAutorizacao4.asmx");
@@ -1374,6 +1378,15 @@ namespace NFe.Utils.Enderecos
                     {
                         addServico(new[] { ServicoNFe.NfeConsultaCadastro }, versao2, hom, emissao, estado, modelo, "https://cad-homologacao.svrs.rs.gov.br/ws/cadconsultacadastro/cadconsultacadastro2.asmx");
                     }
+                }
+            }
+
+            //ES usa a SVRS na consulta cadastro 4.00; na 2.00 possui endereço próprio. Rev: 23/12/2026
+            foreach (var estado in svrsEstadosConsultaCadastro.Concat(new[] { Estado.ES }))
+            {
+                foreach (var emissao in emissaoComum)
+                {
+                    addServico(new[] { ServicoNFe.NfeConsultaCadastro }, versao4, hom, emissao, estado, nfe, "https://cad-homologacao.svrs.rs.gov.br/ws/cadconsultacadastro/cadconsultacadastro4.asmx");
                 }
             }
 
