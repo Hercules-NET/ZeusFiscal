@@ -36,7 +36,7 @@ namespace CTe.Classes.Informacoes.infCTeNormal.infModals
         public string CIOT { get; set; }
 
         [XmlElement("occ")]
-        public List<occ> occ;
+        public List<occ> occ { get; set; }
 
         [XmlElement(ElementName = "valePed")]
         public List<valePed> valePed { get; set; }

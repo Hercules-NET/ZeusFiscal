@@ -221,11 +221,11 @@ namespace CTe.Utils.CTe
             var codigoNumerico = cte.infCte.ide.cCT;
             var estado = cte.infCte.ide.cUF;
             var dataEHoraEmissao = cte.infCte.ide.dhEmi;
-            var cnpj = cte.infCte.emit.CNPJ;
+            var documentoEmitente = cte.infCte.emit.ObterCnpjOuCpf();
             var numeroDocumento = cte.infCte.ide.nCT;
             int serie = cte.infCte.ide.serie;
 
-            var dadosChave = ChaveFiscal.ObterChave(estado, dataEHoraEmissao, cnpj, modeloDocumentoFiscal, serie, numeroDocumento, tipoEmissao, codigoNumerico);
+            var dadosChave = ChaveFiscal.ObterChave(estado, dataEHoraEmissao, documentoEmitente, modeloDocumentoFiscal, serie, numeroDocumento, tipoEmissao, codigoNumerico);
 
             cte.infCte.Id = "CTe" + dadosChave.Chave;
             cte.infCte.versao = configServico.ObterVersaoLayoutValida();
