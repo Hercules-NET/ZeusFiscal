@@ -120,6 +120,28 @@ namespace NFe.Utils.Testes
             AssertValido(xml);
         }
 
+        [Theory]
+        [InlineData("410", "410003")]
+        [InlineData("400", "400001")]
+        public void Serializar_SemValores_EmiteSoOsCodigosEValidaNoXsd(string cst, string cClassTrib)
+        {
+            var xml = Serializar(new IS { CSTIS = cst, cClassTribIS = cClassTrib });
+
+            Assert.Equal(new[] { "CSTIS", "cClassTribIS" }, xml.Elements().Select(element => element.Name.LocalName));
+            AssertValido(xml);
+            Assert.True(XNode.DeepEquals(xml, Serializar(Desserializar(xml))));
+        }
+
+        [Fact]
+        public void Serializar_ComUmValorZero_MantemOsTresValores()
+        {
+            var xml = Serializar(new IS { CSTIS = "000", cClassTribIS = "000001", pIS = 0m });
+
+            Assert.Equal(new[] { "CSTIS", "cClassTribIS", "vBCIS", "pIS", "vIS" },
+                xml.Elements().Select(element => element.Name.LocalName));
+            AssertValido(xml);
+        }
+
         private static IS Desserializar(XElement xml)
         {
             using (var reader = xml.CreateReader())
