@@ -19,12 +19,13 @@ namespace CTe.CTeSimplificado.Informacoes.Tomador
         public indIEToma indIEToma { get; set; }
 
         /// <summary>
-        /// CNPJ do tomador. Informar CNPJ ou CPF
+        /// CNPJ do tomador. Informar CNPJ ou CPF. Se null, ou vazio com o CPF informado, não aparece no xml.
+        /// Tomador do exterior: CNPJ com zeros (o schema também aceita vazio)
         /// </summary>
         public string CNPJ { get; set; }
 
         /// <summary>
-        /// CPF do tomador. Informar CNPJ ou CPF
+        /// CPF do tomador. Informar CNPJ ou CPF. Se null ou vazio, não aparece no xml
         /// </summary>
         public string CPF { get; set; }
 
@@ -57,5 +58,15 @@ namespace CTe.CTeSimplificado.Informacoes.Tomador
         /// Endereço de email
         /// </summary>
         public string email { get; set; }
+
+        public bool ShouldSerializeCNPJ()
+        {
+            return !string.IsNullOrEmpty(CNPJ) || string.IsNullOrEmpty(CPF);
+        }
+
+        public bool ShouldSerializeCPF()
+        {
+            return !string.IsNullOrEmpty(CPF);
+        }
     }
 }

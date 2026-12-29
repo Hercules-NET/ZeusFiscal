@@ -552,6 +552,21 @@ namespace DFe.Testes.ConhecimentoTransporte
         }
 
         [TestMethod]
+        public void CTeSimp_TomadorComDocumentoVazio_SerializaSomenteOPreenchido()
+        {
+            var comCpf = CriarMinimo();
+            comCpf.infCte.toma.CNPJ = "";
+            comCpf.infCte.toma.CPF = "11144477735";
+            var comCnpj = CriarMinimo();
+            comCnpj.infCte.toma.CPF = "";
+
+            var tomador = AssertValido(comCpf).Element(Ns + "infCte").Element(Ns + "toma");
+
+            CollectionAssert.AreEqual(new[] { "toma", "indIEToma", "CPF", "xNome", "enderToma" }, NomesDosFilhos(tomador));
+            Assert.AreEqual(AssertValido(CriarMinimo()).ToString(), AssertValido(comCnpj).ToString());
+        }
+
+        [TestMethod]
         public void CTeSimp_TomadorDoExterior_ValidaNoSchema()
         {
             // O schema aceita o CNPJ vazio e o CNPJ com zeros
