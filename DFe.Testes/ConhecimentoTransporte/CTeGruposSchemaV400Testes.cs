@@ -119,6 +119,24 @@ namespace DFe.Testes.ConhecimentoTransporte
         }
 
         [TestMethod]
+        public void Emit_ComDocumentoVazio_SerializaSomenteOPreenchido()
+        {
+            var comCpf = CriarEmit();
+            comCpf.CNPJ = "";
+            comCpf.CPF = "11144477735";
+            var comCnpj = CriarEmit();
+            comCnpj.CPF = "";
+
+            var xmlCpf = Serializar(comCpf);
+            var xmlCnpj = Serializar(comCnpj);
+
+            AssertValidoNoTipo(xmlCpf, "TCTe", "infCte", "emit");
+            AssertValidoNoTipo(xmlCnpj, "TCTe", "infCte", "emit");
+            CollectionAssert.AreEqual(new[] { "CPF", "IE", "xNome", "enderEmit", "CRT" }, Filhos(xmlCpf));
+            Assert.AreEqual(Serializar(CriarEmit()).ToString(), xmlCnpj.ToString());
+        }
+
+        [TestMethod]
         public void Emit_ComISUFEmit_ValidaNoSchema()
         {
             var emitente = CriarEmit();
