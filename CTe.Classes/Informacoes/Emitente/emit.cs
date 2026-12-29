@@ -3,12 +3,12 @@ namespace CTe.Classes.Informacoes.Emitente
     public class emit
     {
         /// <summary>
-        /// CNPJ do emitente. Informar CNPJ ou CPF
+        /// CNPJ do emitente. Informar CNPJ ou CPF. Se null ou vazio, não aparece no xml
         /// </summary>
         public string CNPJ { get; set; }
 
         /// <summary>
-        /// CPF do emitente. Informar CNPJ ou CPF. Se null, não aparece no xml
+        /// CPF do emitente. Informar CNPJ ou CPF. Se null ou vazio, não aparece no xml
         /// </summary>
         public string CPF { get; set; }
 
@@ -50,6 +50,16 @@ namespace CTe.Classes.Informacoes.Emitente
         /// Se null, não aparece no xml
         /// </summary>
         public int? tpRegimeIBSCBS { get; set; }
+
+        public bool ShouldSerializeCNPJ()
+        {
+            return !string.IsNullOrEmpty(CNPJ);
+        }
+
+        public bool ShouldSerializeCPF()
+        {
+            return !string.IsNullOrEmpty(CPF);
+        }
 
         public bool ShouldSerializetpRegimeIBSCBS()
         {
