@@ -49,6 +49,9 @@ namespace CTe.Classes.Servicos.DistribuicaoDFe
         public CTeOSDocumento.CTe.CTeOS.Retorno.cteOSProc cteOSProc { get; set; }
 
         [XmlIgnore]
+        public CTeSimplificado.Retorno.procCTeSimp cteSimpProc { get; set; }
+
+        [XmlIgnore]
         public Classes.Servicos.DistribuicaoDFe.Schemas.procEventoCTe procEventoCTe { get; set; }
 
         //TO DO: Adicionar no futuro o procGTVe adicionando na versão 1.04 do schema de distribuição de DFe

@@ -10,6 +10,7 @@ namespace CTe.Classes.Simplificado.Informacoes
     /// <summary>
     /// Informações da NF-e vinculada à entrega.
     /// </summary>
+    [Obsolete("Não segue o leiaute do CT-e Simplificado (cteSimp_v4.00.xsd). Use CTe.CTeSimplificado.Informacoes.Detalhe.infNFeSimp.")]
     public class infNFe
     {
         /// <summary>

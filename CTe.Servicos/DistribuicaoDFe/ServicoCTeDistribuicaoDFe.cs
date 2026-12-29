@@ -85,6 +85,12 @@ namespace CTe.Servicos.DistribuicaoDFe
                         chCTe = cteOSConteudo.protCTe.infProt.chCTe;
                         loteAtual.cteOSProc = cteOSConteudo;
                     }
+                    else if (conteudo.StartsWith("<cteSimpProc"))
+                    {
+                        var cteSimpConteudo = FuncoesXml.XmlStringParaClasse<CTe.CTeSimplificado.Retorno.procCTeSimp>(conteudo);
+                        chCTe = cteSimpConteudo.protCTe.infProt.chCTe;
+                        loteAtual.cteSimpProc = cteSimpConteudo;
+                    }
                     else if (conteudo.StartsWith("<resCTe"))
                     {
                         var resCTeConteudo = FuncoesXml.XmlStringParaClasse<Classes.Servicos.DistribuicaoDFe.Schemas.resCTe>(conteudo);
@@ -143,6 +149,12 @@ namespace CTe.Servicos.DistribuicaoDFe
                     {
                         var retConteudo = FuncoesXml.XmlStringParaClasse<CTe.CTeOSDocumento.CTe.CTeOS.Retorno.cteOSProc>(conteudo);
                         chCTe = retConteudo.protCTe.infProt.chCTe;
+                    }
+                    else if (conteudo.StartsWith("<cteSimpProc"))
+                    {
+                        var retConteudo = FuncoesXml.XmlStringParaClasse<CTe.CTeSimplificado.Retorno.procCTeSimp>(conteudo);
+                        chCTe = retConteudo.protCTe.infProt.chCTe;
+                        retConsulta.loteDistDFeInt[i].cteSimpProc = retConteudo;
                     }
 
                     string[] schema = retConsulta.loteDistDFeInt[i].schema.Split('_');

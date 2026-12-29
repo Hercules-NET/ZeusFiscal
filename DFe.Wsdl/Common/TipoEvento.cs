@@ -25,5 +25,6 @@
         CTeStatusServicoV4,
         CTeDistribuicaoDFeV4,
         CTeRecepcaoEventoV4,
+        CTeRecepcaoSimpV4,
     }
 }

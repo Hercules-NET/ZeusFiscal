@@ -30,6 +30,12 @@ namespace CTe.Classes.Informacoes.Impostos.Tributacao
         [XmlElement(Order = 5)]
         public gTribSN gTribSN { get; set; }
 
+        /// <summary>
+        /// Estorno de crédito, informado conforme indicador no cClassTrib
+        /// </summary>
+        [XmlElement(Order = 6)]
+        public gEstornoCred gEstornoCred { get; set; }
+
         //define se o campo indDoacao deve ser serializado
         public bool ShouldSerializeindDoacao()
         {

@@ -8,6 +8,7 @@ namespace CTe.Classes.Informacoes.Tipos
     ///     <para>Versão 2.0 / 1 - emissão de NF-e avulsa pelo Fisco;</para>
     ///     <para>Versão 2.0 / 2 - emissão de NF-e avulsa, pelo contribuinte com seu certificado digital, através do site do Fisco;</para>
     ///     <para>3- emissão de NF-e pelo contribuinte com aplicativo fornecido pelo Fisco.</para>
+    ///     <para>4 - emissão de CT-e pelo Provedor de Assinatura e Autorização (PAA)</para>
     /// </summary>
     public enum procEmi
     {
@@ -18,6 +19,8 @@ namespace CTe.Classes.Informacoes.Tipos
         [XmlEnum("2")]
         AvulsaContribuinte,
         [XmlEnum("3")]
-        ContribuinteAplicativoFisco
+        ContribuinteAplicativoFisco,
+        [XmlEnum("4")]
+        ProvedorAssinaturaAutorizacao
     }
 }

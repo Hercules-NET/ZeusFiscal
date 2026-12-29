@@ -10,6 +10,7 @@ namespace CTe.Classes.Simplificado.Carga
     /// <summary>
     /// Componente do valor da prestação.
     /// </summary>
+    [Obsolete("Não segue o leiaute do CT-e Simplificado (cteSimp_v4.00.xsd). Use CTe.Classes.Informacoes.Valores.Comp.")]
     public class comp
     {
         /// <summary>

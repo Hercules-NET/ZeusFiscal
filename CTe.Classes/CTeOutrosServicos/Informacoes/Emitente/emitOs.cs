@@ -29,6 +29,11 @@ namespace CTe.CTeOSDocumento.CTe.Classes.Informacoes.Emitente
         public bool CRTSpecified { get { return CRT.HasValue; } }
 
         /// <summary>
+        /// Inscrição do emitente na SUFRAMA. Se null, não aparece no xml
+        /// </summary>
+        public string ISUFEmit { get; set; }
+
+        /// <summary>
         /// Tipo de Regime de Apuração do IBS e da CBS (NT 2026.005)
         /// <para>1 - Contribuinte do Simples Nacional (CRT=1 ou 2) com opção pelo regime regular do IBS e da CBS;</para>
         /// <para>2 - Contribuinte do Regime Normal (CRT=3) com opção pendente pelo CRT=1, sem regime regular do IBS e da CBS;</para>

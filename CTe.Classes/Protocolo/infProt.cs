@@ -11,6 +11,7 @@ namespace CTe.Classes.Protocolo
         /// <summary>
         ///     PR04 - Identificador da TAG a ser assinada, somente precisa ser informado se a UF assinar a resposta.
         /// </summary>
+        [XmlAttribute]
         public string Id { get; set; }
 
         /// <summary>
@@ -61,12 +62,20 @@ namespace CTe.Classes.Protocolo
         /// </summary>
         public string xMotivo { get; set; }
 
+        /// <summary>
+        ///     Não é mais serializado: no schema o infFisco é filho de protCTe, e não de infProt
+        /// </summary>
+        [XmlIgnore]
+        [Obsolete("No schema o infFisco é filho de protCTe. Use protCTe.infFisco.")]
         public infFisco infFisco { get; set; }
 
         /// <summary>
         ///     PR13 - Assinatura XML do grupo identificado pelo atributo “Id”
         ///     A decisão de assinar a mensagem fica a critério da UF interessada.
+        ///     Não é mais serializada: no schema a Signature é filha de protCTe, e não de infProt
         /// </summary>
+        [XmlIgnore]
+        [Obsolete("No schema a Signature é filha de protCTe. Use protCTe.Signature.")]
         public Signature Signature { get; set; }
     }
 }

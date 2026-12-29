@@ -13,6 +13,7 @@ using CTe.CTeOSDocumento.Common;
 using CTe.Wsdl.ConsultaProtocolo.V4;
 using CTe.Wsdl.Evento.V4;
 using CTe.Wsdl.Recepcao.Sincrono;
+using CTe.Classes.Servicos.Tipos;
 using System.Security.Cryptography.X509Certificates;
 using DFe.Classes.Entidades;
 
@@ -89,6 +90,16 @@ namespace CTe.Servicos.Factory
             var configuracaoWsdl = CriaConfiguracao(url, configuracaoServico, certificado);
 
             return new CteRecepcaoSincronoOSV4(configuracaoWsdl);
+        }
+
+        public static CteRecepcaoSincronoSimpV4 CriaWsdlCteRecepcaoSincronoSimpV4(ConfiguracaoServico configuracaoServico = null, X509Certificate2 certificado = null)
+        {
+            //O CT-e Simplificado só existe na versão 4.00
+            var url = UrlHelper.ObterUrlServico(configuracaoServico, versaoLayout: versao.ve400).CteRecepcaoSimp;
+
+            var configuracaoWsdl = CriaConfiguracao(url, configuracaoServico, certificado);
+
+            return new CteRecepcaoSincronoSimpV4(configuracaoWsdl);
         }
 
         public static CteRecepcaoEvento CriaWsdlCteEvento(ConfiguracaoServico configuracaoServico = null, X509Certificate2 certificado = null, Estado? ufUrl = null)

@@ -13,6 +13,7 @@ namespace CTe.Servicos.Enderecos
         public string QrCode { get; set; }
         public string CteRecepcaoOs { get; set; }
         public string CteRecepcaoGtve { get; set; }
+        public string CteRecepcaoSimp { get; set; }
 
         public UrlCTe()
         {

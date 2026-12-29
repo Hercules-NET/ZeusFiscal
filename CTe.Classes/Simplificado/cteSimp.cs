@@ -11,6 +11,7 @@ namespace CTe.Classes.Simplificado
     /// <summary>
     /// Tipo Conhecimento de Transporte Eletrônico (Modelo 57) - Modelo Simplificado
     /// </summary>
+    [Obsolete("Não segue o leiaute do CT-e Simplificado (cteSimp_v4.00.xsd). Use CTe.CTeSimplificado.CTeSimp.")]
     [XmlRoot("CTeSimp", Namespace = "http://www.portalfiscal.inf.br/cte")]
     public class cteSimp
     {

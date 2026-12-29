@@ -1,4 +1,5 @@
 ﻿using DFe.Classes;
+using System;
 using System.Xml.Serialization;
 
 namespace CTe.Classes.Informacoes.Impostos.IBSCBS
@@ -37,7 +38,11 @@ namespace CTe.Classes.Informacoes.Impostos.IBSCBS
         [XmlElement(Order = 7)]
         public gTribCompraGov gTribCompraGov { get; set; }
 
-        [XmlElement(Order = 8)]
+        /// <summary>
+        /// Não é mais serializado: no schema o gEstornoCred é filho de IBSCBS, e não de gIBSCBS
+        /// </summary>
+        [XmlIgnore]
+        [Obsolete("No schema o gEstornoCred é filho de IBSCBS. Use IBSCBS.gEstornoCred.")]
         public gEstornoCred gEstornoCred { get; set; }
 
         public bool vIBSSpecified
