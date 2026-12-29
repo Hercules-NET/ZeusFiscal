@@ -41,5 +41,21 @@ namespace MDFe.Classes.Informacoes
         public List<MDFePeri> Peri { get; set; }
 
         public infEntregaParcial infEntregaParcial { get; set; }
+
+        /// <summary>
+        /// Indicador de Prestação parcial, usado quando o MDF-e leva só parte das prestações do CT-e Simplificado
+        /// Informar 1, sempre junto com infNFePrestParcial
+        /// MDF-e 3.0, NT 2024.002
+        /// </summary>
+        public byte? indPrestacaoParcial { get; set; }
+
+        public bool indPrestacaoParcialSpecified { get { return indPrestacaoParcial.HasValue; } }
+
+        /// <summary>
+        /// Informações das NF-e do CT-e relacionado que foram entregues neste MDF-e
+        /// MDF-e 3.0, NT 2024.002
+        /// </summary>
+        [XmlElement(ElementName = "infNFePrestParcial")]
+        public List<infNFePrestParcial> infNFePrestParcial { get; set; }
     }
 }
