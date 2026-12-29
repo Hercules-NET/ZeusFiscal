@@ -503,8 +503,10 @@ namespace DFe.Testes.ConhecimentoTransporte
                 configuracao.IsSalvarXml = true;
                 configuracao.DiretorioSalvarXml = pasta;
 
-                await servico.CTeDistDFeInteresseAsync("35", "11222333000181");
+                lote = (await servico.CTeDistDFeInteresseAsync("35", "11222333000181")).Retorno.loteDistDFeInt.Single();
 
+                Assert.AreEqual(cte.Chave(), lote.cteSimpProc.protCTe.infProt.chCTe);
+                Assert.AreEqual(cte.Chave(), lote.cteSimpProc.CTeSimp.Chave());
                 Assert.IsTrue(Directory.GetFiles(pasta, "*" + cte.Chave() + "-procCTeSimp.xml", SearchOption.AllDirectories).Length == 1);
             }
             finally

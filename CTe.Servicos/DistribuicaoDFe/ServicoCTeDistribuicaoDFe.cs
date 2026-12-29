@@ -154,6 +154,7 @@ namespace CTe.Servicos.DistribuicaoDFe
                     {
                         var retConteudo = FuncoesXml.XmlStringParaClasse<CTe.CTeSimplificado.Retorno.procCTeSimp>(conteudo);
                         chCTe = retConteudo.protCTe.infProt.chCTe;
+                        retConsulta.loteDistDFeInt[i].cteSimpProc = retConteudo;
                     }
 
                     string[] schema = retConsulta.loteDistDFeInt[i].schema.Split('_');
