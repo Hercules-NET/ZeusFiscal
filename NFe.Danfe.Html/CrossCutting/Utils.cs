@@ -245,8 +245,9 @@ namespace NFe.Danfe.Html.CrossCutting
             {
                 var str = FormatarNumero(value);
                 str = str.Replace(".", ",");
-                double.TryParse(str, out var result);
-                return result.ToString("N", CultureInfo.GetCultureInfo("pt-br"));
+                var culturaBrasil = CultureInfo.GetCultureInfo("pt-br");
+                double.TryParse(str, NumberStyles.Number, culturaBrasil, out var result);
+                return result.ToString("N", culturaBrasil);
             }
             catch (Exception)
             {
@@ -274,10 +275,8 @@ namespace NFe.Danfe.Html.CrossCutting
         /// <returns></returns>
         public static string FormatarNumeroQuantidadeDanfe(this decimal value)
         {
-            var str = FormatarNumero(value);
-            str = str.Replace(".", ",");
-            double.TryParse(str, out var result);
-            return result.ToString("#.000").Trim();
+            //qTrib admite até 4 casas decimais no XML
+            return value.ToString("0.000#", CultureInfo.GetCultureInfo("pt-br"));
         }
 
     }
