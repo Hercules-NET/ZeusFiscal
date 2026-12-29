@@ -4,13 +4,17 @@ using System.ComponentModel;
 
 namespace NFe.Classes.Informacoes.Detalhe.Tributacao
 {
+    /// <summary>
+    /// UB01 - Informações do Imposto Seletivo. Os valores são opcionais em conjunto: sem nenhum deles informado (CST 400 e 410), o
+    /// grupo leva só o CSTIS e o cClassTribIS.
+    /// </summary>
     public class IS
     {
-        private decimal _vBcIs;
-        private decimal _pIs;
+        private decimal? _vBcIs;
+        private decimal? _pIs;
         private decimal? _adRemIS;
         private decimal _qTrib;
-        private decimal _vIs;
+        private decimal? _vIs;
         private string _cClassTribIS;
 
         // UB02
@@ -29,17 +33,19 @@ namespace NFe.Classes.Informacoes.Detalhe.Tributacao
         [XmlElement(Order = 3)]
         public decimal vBCIS
         {
-            get => _vBcIs.Arredondar(2);
+            get => _vBcIs.GetValueOrDefault().Arredondar(2);
             set => _vBcIs = value.Arredondar(2);
         }
+        public bool ShouldSerializevBCIS() => TemValores();
 
         // UB06
         [XmlElement(Order = 4)]
         public decimal pIS
         {
-            get => _pIs.Arredondar(4);
+            get => _pIs.GetValueOrDefault().Arredondar(4);
             set => _pIs = value.Arredondar(4);
         }
+        public bool ShouldSerializepIS() => TemValores();
 
         /// <summary>
         /// UB07 - Alíquota do Imposto Seletivo (por valor), conforme NT 2025.002 v1.40.
@@ -95,9 +101,14 @@ namespace NFe.Classes.Informacoes.Detalhe.Tributacao
         [XmlElement(Order = 9)]
         public decimal vIS
         {
-            get => _vIs.Arredondar(2);
+            get => _vIs.GetValueOrDefault().Arredondar(2);
             set => _vIs = value.Arredondar(2);
         }
+        public bool ShouldSerializevIS() => TemValores();
+
+        // No XSD, vBCIS, pIS e vIS são obrigatórios juntos: informado qualquer valor, mesmo zero, os três saem.
+        private bool TemValores() =>
+            _vBcIs.HasValue || _pIs.HasValue || _vIs.HasValue || _adRemIS.HasValue || ShouldSerializeuTrib();
 
         /// <summary>
         /// Define o valor de cClassTribIS a partir de um inteiro
