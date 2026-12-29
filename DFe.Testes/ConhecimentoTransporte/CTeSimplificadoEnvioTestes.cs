@@ -256,6 +256,33 @@ namespace DFe.Testes.ConhecimentoTransporte
         }
 
         [TestMethod]
+        public void Envio_RespostaComPrefixo_CarregaORetorno()
+        {
+            _sefaz.Resposta = xmlEnviado => ComPrefixo(RespostaAutorizada()(xmlEnviado));
+            var cte = CTeSimplificadoTestes.CriarMinimo();
+
+            var retorno = Enviar(cte);
+
+            StringAssert.StartsWith(retorno.RetornoXmlString, "<cte:retCTeSimp");
+            Assert.AreEqual(100, retorno.cStat);
+            Assert.AreEqual(100, retorno.protCTe.infProt.cStat);
+            Assert.AreEqual(cte.Chave(), retorno.protCTe.infProt.chCTe);
+        }
+
+        [TestMethod]
+        public async Task Distribuicao_RespostaComPrefixo_CarregaORetorno()
+        {
+            _sefaz.Resposta = _ => ComPrefixo(Envelopar(
+                "<retDistDFeInt xmlns=\"http://www.portalfiscal.inf.br/cte\" versao=\"1.00\"><tpAmb>2</tpAmb><verAplic>TESTE</verAplic>" +
+                "<cStat>137</cStat><xMotivo>Nenhum documento localizado</xMotivo><dhResp>2026-12-15T10:35:00-03:00</dhResp>" +
+                "<ultNSU>000000000000000</ultNSU><maxNSU>000000000000000</maxNSU></retDistDFeInt>"));
+            var servico = new ServicoCTeDistribuicaoDFe(ApoioCTeTestes.CriarConfiguracao());
+
+            Assert.AreEqual(137, servico.CTeDistDFeInteresse("35", "11222333000181").Retorno.cStat);
+            Assert.AreEqual(137, (await servico.CTeDistDFeInteresseAsync("35", "11222333000181")).Retorno.cStat);
+        }
+
+        [TestMethod]
         public void Envio_Rejeitado_CarregaORetornoSemProtocolo()
         {
             _sefaz.Resposta = _ => Envelopar(
@@ -592,6 +619,19 @@ namespace DFe.Testes.ConhecimentoTransporte
             return "<soap:Envelope xmlns:soap=\"http://www.w3.org/2003/05/soap-envelope\"><soap:Body>" +
                    "<cteRecepcaoSimpResult xmlns=\"" + NamespaceServico + "\">" + retorno + "</cteRecepcaoSimpResult>" +
                    "</soap:Body></soap:Envelope>";
+        }
+
+        /// <summary>
+        /// Troca o namespace padrão do CT-e pelo prefixo cte
+        /// </summary>
+        private static string ComPrefixo(string envelope)
+        {
+            var documento = XDocument.Parse(envelope);
+            foreach (var elemento in documento.Descendants().Where(e => e.Name.Namespace == Ns).ToList())
+                elemento.Attributes("xmlns").Remove();
+            documento.Root.Add(new XAttribute(XNamespace.Xmlns + "cte", Ns.NamespaceName));
+
+            return documento.ToString(SaveOptions.DisableFormatting);
         }
 
         /// <summary>

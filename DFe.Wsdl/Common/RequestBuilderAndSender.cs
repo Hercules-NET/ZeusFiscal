@@ -27,7 +27,7 @@ namespace CTe.CTeOSDocumento.Common
             string tes = await soapUtils.SendRequestAsync(xmlEnvelop, configuration.CertificadoDigital, configuration.Url, configuration.TimeOut, requestType);
             xmlResult.LoadXml(tes);
 
-            return xmlResult.GetElementsByTagName(responseElementName)[0];
+            return xmlResult.SelectSingleNode($"//*[local-name()='{responseElementName}']");
         }
 
         /// <summary>
@@ -50,7 +50,7 @@ namespace CTe.CTeOSDocumento.Common
             string tes = soapUtils.SendRequest(xmlEnvelop, configuration.CertificadoDigital, configuration.Url, configuration.TimeOut, requestType);
             xmlResult.LoadXml(tes);
 
-            return xmlResult.GetElementsByTagName(responseElementName)[0];
+            return xmlResult.SelectSingleNode($"//*[local-name()='{responseElementName}']");
         }
 
         /// <summary>
