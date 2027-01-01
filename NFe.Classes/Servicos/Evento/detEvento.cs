@@ -507,5 +507,14 @@ namespace NFe.Classes.Servicos.Evento
         }
 
         #endregion
+
+        #region Vinculação da Transação de Pagamento no DF-e (110300)
+
+        /// <summary>
+        /// P24 - Dados do pagamento. O protocolo de autorização do DF-e (P23) vai em <see cref="nProt"/>.
+        /// </summary>
+        public gPgtoEvento gPgto { get; set; }
+
+        #endregion
     }
 }

@@ -9,8 +9,8 @@ namespace NFe.Utils.Testes.Consulta
 {
     /// <summary>
     /// Eventos com XSD em NFe.AppTeste/Schemas que não existiam no enum <see cref="NFeTipoEvento"/>
-    /// (211120 - Destinação de item para consumo pessoal, 112150 - Atualização da Data de Previsão de Entrega
-    /// e 110150 - Ator interessado na NF-e)
+    /// (211120 - Destinação de item para consumo pessoal, 112150 - Atualização da Data de Previsão de Entrega,
+    /// 110150 - Ator interessado na NF-e e 110300 - Vinculação da Transação de Pagamento no DF-e)
     /// </summary>
     public class RetConsSitNFeEventosNovosTestes
     {
@@ -18,6 +18,7 @@ namespace NFe.Utils.Testes.Consulta
         [InlineData("211120", "Destinação de item para consumo pessoal", NFeTipoEvento.TeNfeDestinacaoConsumoPessoalNFe)]
         [InlineData("112150", "Atualização da Data de Previsão de Entrega", NFeTipoEvento.TeNfeAtualizacaoDataPrevisaoEntregaNFe)]
         [InlineData("110150", "Ator interessado na NF-e", NFeTipoEvento.TeNfeAtorInteressadoNFe)]
+        [InlineData("110300", "Vinculação Pagamento", NFeTipoEvento.TeNfeVinculacaoPagamentoNFe)]
         public void CarregarDeXmlString_ComEventoNovo_DeserializaTipoEvento(string tpEvento, string descEvento, NFeTipoEvento esperado)
         {
             // Arrange

@@ -200,7 +200,12 @@ namespace NFe.Classes.Servicos.Tipos
         /// <summary>
         ///     serviço destinado à recepção de mensagem do Evento de Atualização da Data de Previsão de Entrega
         /// </summary>
-        RecepcaoEventoAtualizacaoPrevisaoEntregaNFe
+        RecepcaoEventoAtualizacaoPrevisaoEntregaNFe,
+
+        /// <summary>
+        ///     serviço destinado à recepção de mensagem do Evento de Vinculação da Transação de Pagamento no DF-e
+        /// </summary>
+        RecepcaoEventoVinculacaoPagamentoNFe
     }
 
     /// <summary>
@@ -240,6 +245,7 @@ namespace NFe.Classes.Servicos.Tipos
     ///     110751 - Cancelamento Conciliação Financeira da NF-e
     ///     112130 - Perecimento, perda, roubo ou furto durante o transporte contratado pelo fornecedor (Extravio de Transporte)
     ///     110001 - Cancelamento de Evento
+    ///     110300 - Vinculação da Transação de Pagamento no DF-e
     ///     112110 - Informação de efetivo pagamento integral para liberar crédito presumido do adquirente
     ///     112120 - Importação em ALC/ZFM não convertida em isenção
     ///     112140 - Fornecimento não realizado com pagamento antecipado
@@ -352,6 +358,13 @@ namespace NFe.Classes.Servicos.Tipos
         [Description("Cancelamento de Evento")]
         [XmlEnum("110001")]
         TeNfeCancelamentoEvento = 110001,
+
+        /// <summary>
+        /// 110300 - Vinculação da Transação de Pagamento no DF-e
+        /// </summary>
+        [Description("Vinculação Pagamento")]
+        [XmlEnum("110300")]
+        TeNfeVinculacaoPagamentoNFe = 110300,
 
         /// <summary>
         /// 112110 - Informação de efetivo pagamento integral para liberar crédito presumido do adquirente
