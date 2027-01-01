@@ -81,6 +81,16 @@ namespace NFe.Utils.Testes.Assinatura
                 return certificado.Export(X509ContentType.Pfx, Senha);
         }
 
+        /// <summary>
+        /// Como o <see cref="CriarPfx"/>, mas com o provedor legado (CSP) gravado no arquivo: é ele que define onde a chave é
+        /// importada. No .NET Framework o RSA.Create(2048) do <see cref="CriarPfx"/> é RSACng e grava um provedor CNG
+        /// </summary>
+        public static byte[] CriarPfxCsp()
+        {
+            using (var origem = ComChaveCsp())
+                return origem.Certificado.Export(X509ContentType.Pfx, Senha);
+        }
+
         public void Dispose()
         {
             Certificado.Dispose();

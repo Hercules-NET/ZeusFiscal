@@ -103,7 +103,7 @@ namespace NFe.Utils.Testes.Assinatura
         {
             using (var csp = CertificadoDeTeste.ComChaveCsp())
             using (var cng = CertificadoDeTeste.ComChaveCng())
-            using (var a1 = CertificadoDigital.ObterCertificado(ConfiguracaoA1()))
+            using (var a1 = CertificadoDigital.ObterCertificado(ConfiguracaoA1(pfx: CertificadoDeTeste.CriarPfxCsp())))
             {
                 // o mesmo objeto de chave (CAPI) do PrivateKey
                 Assert.IsType<RSACryptoServiceProvider>(CertificadoDigital.ObterChavePrivadaAssinatura(a1));
@@ -161,12 +161,12 @@ namespace NFe.Utils.Testes.Assinatura
                 Assert.False(certificado.Certificado.IsA3());
         }
 
-        private static ConfiguracaoCertificado ConfiguracaoA1(string senha = CertificadoDeTeste.Senha)
+        private static ConfiguracaoCertificado ConfiguracaoA1(string senha = CertificadoDeTeste.Senha, byte[] pfx = null)
         {
             return new ConfiguracaoCertificado
             {
                 TipoCertificado = TipoCertificado.A1ByteArray,
-                ArrayBytesArquivo = CertificadoDeTeste.CriarPfx(),
+                ArrayBytesArquivo = pfx ?? CertificadoDeTeste.CriarPfx(),
                 Senha = senha
             };
         }
