@@ -27,6 +27,7 @@ namespace NFe.Utils.Testes
             var todosOsEstados = Enum.GetValues(typeof(Estado)).Cast<Estado>().ToList();
             todosOsEstados.Remove(Estado.AN);
             todosOsEstados.Remove(Estado.EX);
+            todosOsEstados.Remove(Estado.SVRS); // Autorizador, não é UF: nunca aparece no cUF da NFC-e
 
             //Não divulgaram as urls para homologação e produção no ENCAT
             todosOsEstados.Remove(Estado.CE);
