@@ -42,7 +42,7 @@ namespace CTe.Servicos.Eventos
             var configServico = configuracaoServico ?? ConfiguracaoServico.Instancia;
             var evento = ClassesFactory.CriaEvCancCTe(_justificativa, _numeroProtocolo);
 
-            EventoEnviado = FactoryEvento.CriaEvento(CTeTipoEvento.Cancelamento, _sequenciaEvento, _cte.Chave(), _cte.infCte.emit.CNPJ, evento, configServico);
+            EventoEnviado = FactoryEvento.CriaEvento(CTeTipoEvento.Cancelamento, _sequenciaEvento, _cte.Chave(), _cte.infCte.emit.ObterCnpjOuCpf(), evento, configServico);
             RetornoSefaz = new ServicoController().Executar(_cte, _sequenciaEvento, evento, CTeTipoEvento.Cancelamento, configServico);
 
             return RetornoSefaz;
@@ -64,7 +64,7 @@ namespace CTe.Servicos.Eventos
             var configServico = configuracaoServico ?? ConfiguracaoServico.Instancia;
             var evento = ClassesFactory.CriaEvCancCTe(_justificativa, _numeroProtocolo);
 
-            EventoEnviado = FactoryEvento.CriaEvento(CTeTipoEvento.Cancelamento, _sequenciaEvento, _cte.Chave(), _cte.infCte.emit.CNPJ, evento, configServico);
+            EventoEnviado = FactoryEvento.CriaEvento(CTeTipoEvento.Cancelamento, _sequenciaEvento, _cte.Chave(), _cte.infCte.emit.ObterCnpjOuCpf(), evento, configServico);
             RetornoSefaz = await new ServicoController().ExecutarAsync(_cte, _sequenciaEvento, evento, CTeTipoEvento.Cancelamento, configServico);
 
             return RetornoSefaz;

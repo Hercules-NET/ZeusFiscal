@@ -444,6 +444,8 @@ namespace CTe.Servicos.Enderecos.Helpers
                             CteRecepcaoSinc = @"https://homologacao.cte.ms.gov.br/ws/CTeRecepcaoSincV4",
                             CteConsulta = @"https://homologacao.cte.ms.gov.br/ws/CTeConsultaV4",
                             CteStatusServico = @"https://homologacao.cte.ms.gov.br/ws/CTeStatusServicoV4",
+                            CteRecepcaoOs = @"https://homologacao.cte.ms.gov.br/ws/CTeRecepcaoOSV4",
+                            CteRecepcaoGtve = @"https://homologacao.cte.ms.gov.br/ws/CTeRecepcaoGTVeV4",
                             QrCode = @"http://www.dfe.ms.gov.br/cte/qrcode"
                         };
                     }
@@ -512,6 +514,21 @@ namespace CTe.Servicos.Enderecos.Helpers
                         CTeDistribuicaoDFe = @"https://hom1.cte.fazenda.gov.br/CTeDistribuicaoDFe/CTeDistribuicaoDFe.asmx"
                     };
                 case Estado.RS:
+                    if (VersaoLayout == versao.ve400)
+                    {
+                        return new UrlCTe
+                        {
+                            CteRecepcaoEvento = @"https://cte-homologacao.svrs.rs.gov.br/ws/CTeRecepcaoEventoV4/CTeRecepcaoEventoV4.asmx",
+                            CteRecepcaoSinc = @"https://cte-homologacao.svrs.rs.gov.br/ws/CTeRecepcaoSincV4/CTeRecepcaoSincV4.asmx",
+                            CteConsulta = @"https://cte-homologacao.svrs.rs.gov.br/ws/CTeConsultaV4/CTeConsultaV4.asmx",
+                            CteStatusServico = @"https://cte-homologacao.svrs.rs.gov.br/ws/CTeStatusServicoV4/CTeStatusServicoV4.asmx",
+                            CteRecepcaoOs = @"https://cte-homologacao.svrs.rs.gov.br/ws/CTeRecepcaoOSV4/CTeRecepcaoOSV4.asmx",
+                            CteRecepcaoGtve = @"https://cte-homologacao.svrs.rs.gov.br/ws/CTeRecepcaoGTVeV4/CTeRecepcaoGTVeV4.asmx",
+                            QrCode = @"https://dfe-portal.svrs.rs.gov.br/cte/qrCode",
+                            CTeDistribuicaoDFe = @"https://hom1.cte.fazenda.gov.br/CTeDistribuicaoDFe/CTeDistribuicaoDFe.asmx"
+                        };
+                    }
+
                     return new UrlCTe
                     {
                         CteStatusServico =

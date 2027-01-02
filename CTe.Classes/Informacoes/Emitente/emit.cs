@@ -2,7 +2,15 @@ namespace CTe.Classes.Informacoes.Emitente
 {
     public class emit
     {
+        /// <summary>
+        /// CNPJ do emitente. Informar CNPJ ou CPF. Se null ou vazio, não aparece no xml
+        /// </summary>
         public string CNPJ { get; set; }
+
+        /// <summary>
+        /// CPF do emitente. Informar CNPJ ou CPF. Se null ou vazio, não aparece no xml
+        /// </summary>
+        public string CPF { get; set; }
 
         public string IE { get; set; }
 
@@ -29,6 +37,11 @@ namespace CTe.Classes.Informacoes.Emitente
         public bool CRTSpecified { get { return CRT.HasValue; } }
 
         /// <summary>
+        /// Inscrição do emitente na SUFRAMA. Se null, não aparece no xml
+        /// </summary>
+        public string ISUFEmit { get; set; }
+
+        /// <summary>
         /// Tipo de Regime de Apuração do IBS e da CBS (NT 2026.005)
         /// <para>1 - Contribuinte do Simples Nacional (CRT=1 ou 2) com opção pelo regime regular do IBS e da CBS;</para>
         /// <para>2 - Contribuinte do Regime Normal (CRT=3) com opção pendente pelo CRT=1, sem regime regular do IBS e da CBS;</para>
@@ -37,6 +50,16 @@ namespace CTe.Classes.Informacoes.Emitente
         /// Se null, não aparece no xml
         /// </summary>
         public int? tpRegimeIBSCBS { get; set; }
+
+        public bool ShouldSerializeCNPJ()
+        {
+            return !string.IsNullOrEmpty(CNPJ);
+        }
+
+        public bool ShouldSerializeCPF()
+        {
+            return !string.IsNullOrEmpty(CPF);
+        }
 
         public bool ShouldSerializetpRegimeIBSCBS()
         {
