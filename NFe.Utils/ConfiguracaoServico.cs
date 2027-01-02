@@ -324,8 +324,8 @@ namespace NFe.Utils
         }
 
         /// <summary>
-        ///     Versão do serviço RecepcaoEvento para os eventos da Reforma Tributária (NT 2025.002), códigos
-        ///     110001, 112110, 112120, 112140, 112150, 211110, 211124, 211128, 211130, 211140, 211150, 212110, 212120, 412120 e 412130
+        ///     Versão do serviço RecepcaoEvento para os eventos da Reforma Tributária (NT 2025.002 e NT 2026.006), códigos
+        ///     110001, 110300, 112110, 112120, 112140, 112150, 211110, 211124, 211128, 211130, 211140, 211150, 212110, 212120, 412120 e 412130
         /// </summary>
         public VersaoServico VersaoRecepcaoEventoRTC
         {

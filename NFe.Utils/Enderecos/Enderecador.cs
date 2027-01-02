@@ -131,6 +131,7 @@ namespace NFe.Utils.Enderecos
                 ServicoNFe.RecepcaoEventoImportacaoAlcZfmNFe,
                 ServicoNFe.RecepcaoEventoFornecimentoNaoRealizadoNFe,
                 ServicoNFe.RecepcaoEventoAtualizacaoPrevisaoEntregaNFe,
+                ServicoNFe.RecepcaoEventoVinculacaoPagamentoNFe,
                 ServicoNFe.RecepcaoEventoApropriacaoCredPresumidoNFe,
                 ServicoNFe.RecepcaoEventoPerecimentoTransporteAdquirenteNFe,
                 ServicoNFe.RecepcaoEventoAceiteDebitoNotaCreditoNFe,
@@ -1731,6 +1732,7 @@ namespace NFe.Utils.Enderecos
                 case ServicoNFe.RecepcaoEventoImportacaoAlcZfmNFe:
                 case ServicoNFe.RecepcaoEventoFornecimentoNaoRealizadoNFe:
                 case ServicoNFe.RecepcaoEventoAtualizacaoPrevisaoEntregaNFe:
+                case ServicoNFe.RecepcaoEventoVinculacaoPagamentoNFe:
                 case ServicoNFe.RecepcaoEventoApropriacaoCredPresumidoNFe:
                 case ServicoNFe.RecepcaoEventoPerecimentoTransporteAdquirenteNFe:
                 case ServicoNFe.RecepcaoEventoAceiteDebitoNotaCreditoNFe:

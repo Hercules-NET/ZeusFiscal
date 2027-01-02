@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
-using System.Linq;
 using DFe.Classes.Entidades;
 using DFe.Classes.Flags;
 using DFe.Utils;
@@ -224,14 +223,12 @@ namespace NFe.Utils.Testes.Evento
         }
 
         [Fact]
-        public void ServicoNFe_RecepcaoEventoAtualizacaoPrevisaoEntregaNFe_FicaNoFinalDoEnum()
+        public void ServicoNFe_RecepcaoEventoAtualizacaoPrevisaoEntregaNFe_MantemValorNoEnum()
         {
-            var valores = Enum.GetValues(typeof(ServicoNFe)).Cast<int>().ToList();
             var valorAnterior = (int)ServicoNFe.RecepcaoEventoManifestacaoFiscoTransfCredCBSNFe;
             var valorNovo = (int)ServicoNFe.RecepcaoEventoAtualizacaoPrevisaoEntregaNFe;
 
             Assert.Equal(valorAnterior + 1, valorNovo);
-            Assert.Equal(valores.Max(), valorNovo);
         }
     }
 }

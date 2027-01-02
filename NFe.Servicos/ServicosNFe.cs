@@ -385,6 +385,7 @@ namespace NFe.Servicos
                 ServicoNFe.RecepcaoEventoImportacaoAlcZfmNFe,
                 ServicoNFe.RecepcaoEventoFornecimentoNaoRealizadoNFe,
                 ServicoNFe.RecepcaoEventoAtualizacaoPrevisaoEntregaNFe,
+                ServicoNFe.RecepcaoEventoVinculacaoPagamentoNFe,
                 ServicoNFe.RecepcaoEventoApropriacaoCredPresumidoNFe,
                 ServicoNFe.RecepcaoEventoPerecimentoTransporteAdquirenteNFe,
                 ServicoNFe.RecepcaoEventoAceiteDebitoNotaCreditoNFe,
@@ -1673,6 +1674,82 @@ namespace NFe.Servicos
         public RetornoRecepcaoEvento RecepcaoEventoAtualizacaoPrevisaoEntrega(int idlote, List<evento> eventos, bool assinar = false)
         {
             var retorno = RecepcaoEvento(idlote, eventos, ServicoNFe.RecepcaoEventoAtualizacaoPrevisaoEntregaNFe, _cFgServico.VersaoRecepcaoEventoRTC, assinar);
+            return retorno;
+        }
+
+        /// <summary>
+        /// Recepção do Evento de Vinculação da Transação de Pagamento no DF-e
+        /// </summary>
+        /// <param name="idlote">Nº do lote</param>
+        /// <param name="sequenciaEvento">Sequência do evento</param>
+        /// <param name="cpfcnpj">CPF/CNPJ do autor do evento</param>
+        /// <param name="chaveNFe">Chave de acesso da NF-e vinculada ao evento</param>
+        /// <param name="protocoloAutorizacao">Número do protocolo de autorização do DF-e</param>
+        /// <param name="pagamento">Dados do pagamento vinculado</param>
+        /// <param name="ufAutor">Código da UF do autor do evento</param>
+        /// <param name="versaoAplicativo">Versão do aplicativo do autor do evento</param>
+        /// <param name="dhEvento">Data e hora do evento</param>
+        /// <returns>Retorna um objeto da classe RetornoRecepcaoEvento com o retorno do serviço RecepcaoEvento</returns>
+        public RetornoRecepcaoEvento RecepcaoEventoVinculacaoPagamento(int idlote,
+            int sequenciaEvento, string cpfcnpj, string chaveNFe,
+            string protocoloAutorizacao, gPgtoEvento pagamento,
+            Estado? ufAutor = null, string versaoAplicativo = null, DateTimeOffset? dhEvento = null)
+        {
+            if (pagamento == null)
+                throw new ArgumentNullException(nameof(pagamento), "Informe os dados do pagamento para o evento de Vinculação da Transação de Pagamento no DF-e.");
+
+            var versaoServico =
+                ServicoNFe.RecepcaoEventoVinculacaoPagamentoNFe.VersaoServicoParaString(
+                    _cFgServico.VersaoRecepcaoEventoRTC);
+
+            var detEvento = new detEvento
+            {
+                versao = versaoServico,
+                descEvento = NFeTipoEvento.TeNfeVinculacaoPagamentoNFe.Descricao(),
+                cOrgaoAutor = ufAutor ?? _cFgServico.cUF,
+                tpAutor = TipoAutor.taEmpresaEmitente,
+                verAplic = versaoAplicativo ?? "1.0",
+                nProt = protocoloAutorizacao,
+                gPgto = pagamento
+            };
+
+            var infEvento = new infEventoEnv
+            {
+                cOrgao = Estado.SVRS,
+                tpAmb = _cFgServico.tpAmb,
+                chNFe = chaveNFe,
+                dhEvento = dhEvento ?? DateTime.Now,
+                tpEvento = NFeTipoEvento.TeNfeVinculacaoPagamentoNFe,
+                nSeqEvento = sequenciaEvento,
+                verEvento = versaoServico,
+                detEvento = detEvento
+            };
+
+            if (cpfcnpj.Length == 11)
+                infEvento.CPF = cpfcnpj;
+            else
+                infEvento.CNPJ = cpfcnpj;
+
+            var evento = new evento { versao = versaoServico, infEvento = infEvento };
+
+            var retorno = RecepcaoEvento(idlote, new List<evento> { evento }, ServicoNFe.RecepcaoEventoVinculacaoPagamentoNFe, _cFgServico.VersaoRecepcaoEventoRTC, true);
+            return retorno;
+        }
+
+        /// <summary>
+        /// Envia eventos do tipo "Vinculação da Transação de Pagamento no DF-e" já assinados.
+        /// </summary>
+        /// <param name="idlote">Nº do lote</param>
+        /// <param name="eventos">Eventos já montados e assinados</param>
+        /// <param name="assinar">
+        /// false (padrão) para transmitir os eventos exatamente como vieram, já assinados; true para a biblioteca
+        /// calcular o Id e assinar cada evento com o certificado desta instância de ServicosNFe, sobrescrevendo o Id
+        /// que já estiver preenchido.
+        /// </param>
+        /// <returns>Retorna um objeto da classe RetornoRecepcaoEvento com o retorno do serviço RecepcaoEvento</returns>
+        public RetornoRecepcaoEvento RecepcaoEventoVinculacaoPagamento(int idlote, List<evento> eventos, bool assinar = false)
+        {
+            var retorno = RecepcaoEvento(idlote, eventos, ServicoNFe.RecepcaoEventoVinculacaoPagamentoNFe, _cFgServico.VersaoRecepcaoEventoRTC, assinar);
             return retorno;
         }
 
